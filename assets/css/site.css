@@ -125,6 +125,16 @@ body.going #nav { opacity:0; }
 @media (max-width:640px){ #stage .line i { display:block; height:0; overflow:hidden; } #stage .line { font-size:1.7rem; } }
 @media (prefers-reduced-motion:reduce){ #stage picture.next { display:none; } #hero-img { animation:none; transform:scale(1.25); } #stage .end { animation:none; } }
 
+/* The film version: three clips stacked; only the one marked .on is seen. The pictures step aside once a clip is playing. */
+#stage video.film { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; opacity:0; pointer-events:none; background:transparent; }
+#stage video.film.on { opacity:1; }
+#stage.film picture { visibility:hidden; }
+#stage.film .end { padding-bottom:clamp(22px,4vh,44px); animation:none; opacity:0; transform:translateY(16px); transition:opacity 1.2s .2s, transform 1.4s .2s cubic-bezier(.22,1,.36,1); }
+#stage.film.landed .end { opacity:1; transform:none; }
+#stage.film.leaving .end { opacity:0; transition:opacity .4s; }
+#stage.film .veil { transition:opacity .6s ease-in; }
+#stage.film.whiten .veil { opacity:1; }
+
 /* header over the hero: clear (no bar), ink, with a row of links under the wordmark */
 #nav .row { display:none; }
 #nav.over { height:auto; grid-template-rows:64px auto; background:transparent; color:#fff; box-shadow:none; padding-top:10px; padding-bottom:16px; }
