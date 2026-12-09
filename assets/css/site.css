@@ -55,6 +55,7 @@ h3.t { font-weight:300; font-size:1.6rem; letter-spacing:-.01em; }
   #nav { height:56px; padding:0 16px; }
   #nav .left, #nav .right { gap:18px; }
   #nav .ib span, #nav .txt, #nav .txt-link { display:none; }
+  #nav .wm, #nav.over .wm { font-size:.8rem; letter-spacing:.24em; padding-left:.24em; }   /* leaves room for the icons on a phone */
 }
 /* Side card menu: the page steps back (scales down and shifts right) as a crisp white sheet on a white ground, while the menu arrives as a floating card from the left.
    Square corners and no dimming: the page behind stays as sharp and bright as it was. */
@@ -91,34 +92,38 @@ body.menu #menu .main li, body.menu #menu h4, body.menu #menu .sub li { opacity:
 #intro { position:relative; background:var(--paper); height:100vh; height:100svh; }     /* one screen; the page simply scrolls on from it */
 #stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; background:#111; color:#fff; }   /* the gallery scene is dark, so the type is white */
 #stage picture, #hero-img { position:absolute; inset:0; width:100%; height:100%; }
-#hero-img { object-fit:cover; display:block; transform-origin:50% 48%; animation:settle 2.6s cubic-bezier(.22,1,.36,1) both; will-change:transform; }   /* origin: the painting */
-/* the second room, the dark museum, waits unseen behind the first until Shop is pressed */
-#stage picture.next { z-index:1; opacity:0; pointer-events:none; }
-#hero-next { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transform-origin:50% 47%; transform:scale(1.25); }   /* origin: its lit doorway */
-#stage picture:first-of-type { z-index:0; }
-@keyframes settle { from { transform:scale(1.14); } to { transform:scale(1); } }     /* the first zoom: the picture settles as the page opens */
+/* Step 1, on arrival (about 3.5 s in all):
+   the dark museum sits on top and moves through its lit doorway (0 to 1.7 s), then dissolves (1 to 1.7 s)
+   into the Basquiat hall, which keeps drifting toward the painting and settles closer (0.9 to 3.9 s). */
+#stage picture.hall { z-index:0; }
+#stage picture.next { z-index:1; pointer-events:none; animation:museum-out .7s 1s ease-in-out forwards; }
+#hero-next { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transform-origin:50% 47%; animation:through 1.7s cubic-bezier(.45,0,.8,.3) forwards; }   /* origin: its lit doorway */
+#hero-img { object-fit:cover; display:block; transform-origin:50% 48%; animation:arrive 3s .9s cubic-bezier(.22,1,.36,1) both; will-change:transform; }   /* origin: the painting */
+@keyframes through { from { transform:scale(1); } to { transform:scale(3); } }
+@keyframes museum-out { to { opacity:0; visibility:hidden; } }
+@keyframes arrive { from { transform:scale(1); } to { transform:scale(1.25); } }
 #stage .end { position:absolute; left:0; right:0; bottom:0; z-index:3; display:flex; flex-direction:column; align-items:center; text-align:center;
-  padding:0 var(--gutter) clamp(34px,7.5vh,78px); animation:rise 1.4s .5s cubic-bezier(.22,1,.36,1) both; transition:opacity .5s; }
+  padding:0 var(--gutter) clamp(34px,7.5vh,78px); animation:rise 1.4s 2s cubic-bezier(.22,1,.36,1) both; transition:opacity .5s; }
+#stage:not(.ready) *, #stage:not(.ready) { animation-play-state:paused !important; }   /* hold every hero animation until both rooms have loaded */
+/* the header waits until the visitor has arrived in the hall */
+body.has-hero:not(.arrived) #nav { opacity:0; pointer-events:none; }
 @keyframes rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
 #stage .line { font-family:"Cormorant Garamond","EB Garamond",Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(1.5rem,2.5vw,2.3rem); line-height:1.25; letter-spacing:.005em; }
 #stage .line i { font-style:normal; opacity:.75; padding:0 .35em; }
 #stage .links { margin-top:1.5rem; display:flex; gap:34px; flex-wrap:wrap; justify-content:center; }
 #stage .links a { font-size:.72rem; letter-spacing:.24em; text-transform:uppercase; padding-bottom:5px; border-bottom:1px solid currentColor; transition:opacity .25s; }
 #stage .links a:hover { opacity:.6; }
-/* pressing Shop, in two rooms:
-   1. the hall moves forward toward the painting and dissolves into the dark museum (0 to 0.9 s)
-   2. the museum carries on through its lit doorway and the page whitens into the shop (0.6 to 2.1 s) */
+/* Step 2, pressing Shop: the hall carries on from where it settled, into the painting, and the page whitens into the shop (about 1.4 s) */
 #stage .veil { position:absolute; inset:0; z-index:4; background:#fff; opacity:0; pointer-events:none; }
-#stage.settled #hero-img { animation:none; transform:scale(1); }   /* the load zoom is over: hand the picture to transitions so the Shop zoom glides */
-#stage.go #hero-img { animation:none; transform:scale(1.7); transition:transform 1s cubic-bezier(.5,0,.75,.4); }
-#stage.go picture.next { opacity:1; transition:opacity .45s .5s ease-in-out; }
-#stage.go #hero-next { transform:scale(3.6); transition:transform 1.5s .55s cubic-bezier(.45,0,.8,.3); }
+#stage.settled #hero-img { animation:none; transform:scale(1.25); }   /* arrival is over: hand the picture to transitions so the Shop zoom glides on */
+#stage.settled picture.next { animation:none; opacity:0; visibility:hidden; }
+#stage.go #hero-img { animation:none; transform:scale(3.4); transition:transform 1.3s cubic-bezier(.55,0,.85,.3); }
 #stage.go .end { opacity:0; }
-#stage.go .veil { opacity:1; transition:opacity .5s 1.55s ease-in; }
+#stage.go .veil { opacity:1; transition:opacity .5s .85s ease-in; }
 body.going #nav { opacity:0; }
-#nav { transition:background .3s, box-shadow .3s, opacity .4s, color .3s; }
+#nav { transition:background .3s, box-shadow .3s, opacity .6s, color .3s; }
 @media (max-width:640px){ #stage .line i { display:block; height:0; overflow:hidden; } #stage .line { font-size:1.7rem; } }
-@media (prefers-reduced-motion:reduce){ #hero-img, #stage .end { animation:none; } }
+@media (prefers-reduced-motion:reduce){ #stage picture.next { display:none; } #hero-img { animation:none; transform:scale(1.25); } #stage .end { animation:none; } }
 
 /* header over the hero: clear (no bar), ink, with a row of links under the wordmark */
 #nav .row { display:none; }
@@ -378,6 +383,17 @@ body.cart-open #cart { transform:none; } body.cart-open #cart-overlay { opacity:
 .services p { font-size:.88rem; color:#333; max-width:26ch; margin:0 auto; }
 .services a { border-bottom:1px solid currentColor; }
 @media (max-width:800px){ .services .in { grid-template-columns:1fr 1fr; gap:5vh 6vw; } }
+
+/* ---- about page ---- */
+.about-photo { max-width:var(--max); margin:0 auto; padding:0 var(--gutter); }
+.about-photo img { width:100%; aspect-ratio:2000/1309; object-fit:cover; }
+.about-photo figcaption { margin-top:.7rem; font-size:.75rem; color:var(--mute); }
+.about-cols { display:grid; grid-template-columns:1fr 1fr; gap:5vw; }
+.about-cols p { margin-top:1rem; color:#333; line-height:1.65; max-width:36rem; }
+.about-facts { display:grid; grid-template-columns:repeat(4,1fr); gap:3vw; }
+.about-facts b { display:block; font-weight:300; font-size:1.25rem; letter-spacing:-.01em; }
+.about-facts span { display:block; margin-top:.3rem; font-size:.8rem; color:var(--mute); }
+@media (max-width:800px){ .about-cols, .about-facts { grid-template-columns:1fr; gap:2rem; } }
 
 /* ---- footer ---- */
 footer.site { padding:8vh var(--gutter) 6vh; border-top:1px solid var(--line); }

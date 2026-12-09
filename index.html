@@ -9,22 +9,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=25">
+<link rel="stylesheet" href="assets/css/site.css?v=28">
 </head>
 <body data-page="home" id="top" class="has-hero">
 
-<!-- Hero: one big gallery picture with no overlay. The header sits clear over it, the words and links sit low.
-     Pressing Shop walks the visitor on: the hall zooms forward and becomes the dark museum, which zooms through its lit doorway into the shop.
-     Scrolling brings the next section up over it. -->
+<!-- Hero, in two steps, with no overlay:
+     1. on arrival the visitor stands in the dark museum and moves through its lit doorway into the Basquiat hall, which drifts closer and settles;
+     2. pressing Shop carries on, further into the painting, and into the shop. -->
 <div id="intro">
   <div id="stage">
-    <picture>
+    <picture class="hall">
       <source media="(max-width: 700px)" srcset="assets/img/hero-1400.jpg">
       <img id="hero-img" src="assets/img/hero.jpg" alt="A large Jean-Michel Basquiat painting under a spotlight in a dark stone gallery">
     </picture>
     <picture class="next">
       <source media="(max-width: 700px)" srcset="assets/img/hero-dark-1400.jpg">
-      <img id="hero-next" src="assets/img/hero-dark.jpg" alt="" loading="lazy">
+      <img id="hero-next" src="assets/img/hero-dark.jpg" alt="">
     </picture>
     <div class="end">
       <p class="line">Affordable<i>·</i>Accessible<i>·</i>Collectable</p>
@@ -61,12 +61,10 @@
     <div class="copy">
       <div class="eyebrow">The real thing</div>
       <h2 class="display">Authentic, from a gallery you can visit.</h2>
-      <p>For more than twenty years Yang Gallery has worked with artists, their studios and their official estates. Every piece in Yang Editions comes through those same hands, so what you buy here is exactly what it says it is.</p>
-      <p>Come and see us in Singapore, or shop from home. Either way, you are buying from people who have spent two decades in contemporary art.</p>
+      <p>Yang Gallery has placed work by leading artists since 2005. Everything here comes through the same hands.</p>
       <ul class="promise">
-        <li><b>20+</b><span>years in contemporary art</span></li>
-        <li><b>Direct</b><span>from studios and official estates</span></li>
-        <li><b>Singapore</b><span>a gallery you can walk into</span></li>
+        <li><b>Since 2005</b><span>in contemporary art</span></li>
+        <li><b>Singapore · Beijing</b><span>galleries you can visit</span></li>
       </ul>
       <a class="cta" href="about.html">About Yang Gallery →</a>
     </div>
@@ -88,24 +86,31 @@
       <p class="lede">Yang Editions is the shop of Yang Gallery, Singapore. Every piece is sourced from the artist's studio or official estate, and can be collected at the gallery or delivered islandwide.</p>
       <a class="cta" href="contact.html">Visit us →</a>
     </div>
-    <img class="rv" src="assets/img/gallery.jpg" alt="Inside Yang Gallery, Singapore" loading="lazy">
+    <img class="rv" src="assets/img/gallery-front.jpg" alt="The entrance to Yang Gallery, Singapore" loading="lazy">
   </div>
 </section>
 
-<script src="data/config.js?v=25"></script><script src="data/artists.js?v=25"></script><script src="data/products.js?v=25"></script><script src="assets/js/site.js?v=25"></script>
+<script src="data/config.js?v=28"></script><script src="data/artists.js?v=28"></script><script src="data/products.js?v=28"></script><script src="assets/js/site.js?v=28"></script>
 <script>
   // ---------- hero ----------
   (function () {
     const stage = document.getElementById('stage');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('hero-img').addEventListener('animationend', () => stage.classList.add('settled'));
-    // Pressing Shop while the hero is on screen: the hall moves forward into the dark museum, which carries on through its doorway into the shop.
+    const hall = document.getElementById('hero-img'), museum = document.getElementById('hero-next');
+    hall.addEventListener('animationend', e => { if (e.animationName === 'arrive') stage.classList.add('settled'); });
+    museum.parentElement.addEventListener('animationend', e => { if (e.animationName === 'museum-out') document.body.classList.add('arrived'); });
+    // The walk-in only starts once both rooms are decoded, so nobody sees a half-loaded picture move (gives up waiting after 4 s).
+    const ready = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); });
+    Promise.race([Promise.all([ready(hall), ready(museum)]), new Promise(r => setTimeout(r, 4000))]).then(() => stage.classList.add('ready'));
+    if (reduce) { stage.classList.add('ready', 'settled'); document.body.classList.add('arrived'); }
+    setTimeout(() => document.body.classList.add('arrived'), 7000);   // belt and braces: the header always appears
+    // Step 2. Pressing Shop while the hero is on screen: the hall carries on into the painting, then the shop opens.
     document.addEventListener('click', e => {
       const a = e.target.closest('a[data-zoom]');
       if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       if (scrollY > innerHeight * 0.5) return;                     // hero no longer in view: go straight there
       e.preventDefault(); stage.classList.add('settled'); void stage.offsetWidth; stage.classList.add('go'); document.body.classList.add('going');
-      setTimeout(() => { location.href = a.getAttribute('href'); }, 2050);
+      setTimeout(() => { location.href = a.getAttribute('href'); }, 1400);
     });
     addEventListener('pageshow', () => { stage.classList.remove('go'); document.body.classList.remove('going'); });   // coming back with the Back button
   })();
