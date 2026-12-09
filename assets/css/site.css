@@ -142,7 +142,7 @@ body.going #nav { opacity:0; }
 #stage.flare video.film.shop { transform:scale(2.6); transition:transform .9s cubic-bezier(.5,0,.9,.45); }
 /* Preloader (home page): wordmark, split by a window of artworks that opens into the hero */
 html.pre-on { overflow:hidden; }
-#pre { --w:0px; --h:0px; --gap:0px; position:fixed; inset:0; z-index:300; background:#0b0b0b; color:#fff; transition:opacity .6s ease; }
+#pre { --w:0px; --h:0px; --gap:0px; position:fixed; inset:0; z-index:300; background:#0b0b0b; color:#fff; transition:opacity .22s ease; }
 #pre.gone { opacity:0; pointer-events:none; }
 #pre .pl-mark { position:absolute; inset:0; opacity:0; transition:opacity .8s ease; font-size:clamp(1.25rem,3vw,2.3rem); letter-spacing:.32em; font-weight:400; text-transform:uppercase; white-space:nowrap; line-height:1; }
 #pre.s1 .pl-mark { opacity:1; }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=39">
+<link rel="stylesheet" href="assets/css/site.css?v=40">
 </head>
 <body data-page="home" id="top" class="has-hero">
 
@@ -57,9 +57,13 @@
       await wait(260);
       pre.classList.add('open'); set('--w', '100vw'); set('--h', '100vh'); set('--gap', '130vh');   // opens to the full screen
       await wait(950);
-      start();                                                     // the arrival film starts underneath, on the same frame
-      await wait(150); pre.classList.add('gone');
-      await wait(600); done();
+      // the arrival film starts underneath on the very same frame; once it is actually on screen the preloader
+      // steps away in a quick cut (a long fade over a moving picture would ghost)
+      const filmShown = new Promise(r => { window.YE_FILM_SHOWN = r; });
+      start();
+      await Promise.race([filmShown, wait(900)]);
+      pre.classList.add('gone');
+      await wait(260); done();
     })();
   })();
 </script>
@@ -144,7 +148,7 @@
   </div>
 </section>
 
-<script src="data/config.js?v=39"></script><script src="data/artists.js?v=39"></script><script src="data/products.js?v=39"></script><script src="assets/js/site.js?v=39"></script>
+<script src="data/config.js?v=40"></script><script src="data/artists.js?v=40"></script><script src="data/products.js?v=40"></script><script src="assets/js/site.js?v=40"></script>
 <script>
   // ---------- hero ----------
   (function () {
@@ -181,6 +185,8 @@
     let filmOn = false;
     pre.then(() => vArrive.play()).then(() => {
       filmOn = true; stage.classList.add('film'); show(vArrive);
+      const shown = () => window.YE_FILM_SHOWN && window.YE_FILM_SHOWN();   // tell the preloader the first frame is painted
+      if (vArrive.requestVideoFrameCallback) vArrive.requestVideoFrameCallback(shown); else requestAnimationFrame(() => requestAnimationFrame(shown));
       vShop.src = vShop.dataset.src; vShop.preload = 'auto'; vShop.load();     // get the Shop clip ready while the visitor watches
     }).catch(() => { /* autoplay refused or no file: the pictures carry on */ });
     // the words come up as the camera settles in the hall; the clip then simply rests, still, on its last frame
