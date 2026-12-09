@@ -12,6 +12,10 @@ window.SITE = {
   orderEndpoint: '',
   // Optional: a Stripe Checkout / Payment Link URL. When set, the "Pay now" button appears on checkout.
   paymentLink: '',
+  // Card payments. Paste your Supabase functions address here to switch the checkout to Stripe, for example
+  //   'https://abcdefghijkl.supabase.co/functions/v1'
+  // Leave it empty and the checkout stays in its email-order mode. No Stripe key ever goes in this file.
+  checkoutApi: '',
   // Payment instructions shown on the order confirmation.
   paymentNote: 'We will confirm stock and send PayNow or bank transfer details by email within one working day. Collection from Yang Gallery, Singapore, or islandwide delivery.',
   address: 'Yang Gallery, Singapore',
@@ -19,6 +23,7 @@ window.SITE = {
   phone: '+65 0000 0000',
   instagram: 'yangeditions',
   shippingSG: 12,          // flat delivery charge in Singapore
+  shippingUSD: 10,         // the same charge when a bag holds only US-dollar pieces
   freeShippingOver: 300,   // free delivery above this subtotal
   // Best sellers on the home page: product ids, in order. Swap these for the real best sellers once sales come in.
   bestSellers: [72, 29, 93, 1, 88, 44, 82, 101],

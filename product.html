@@ -6,7 +6,7 @@
 <link rel="icon" href="assets/img/seal.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=28">
+<link rel="stylesheet" href="assets/css/site.css?v=35">
 <title>Product · Yang Editions</title>
 </head>
 <body data-page="product" id="top">
@@ -15,7 +15,6 @@
   <div class="pdp">
     <figure><img id="img" alt=""></figure>
     <div>
-      <div class="eyebrow" id="cat"></div>
       <h1 class="t" id="name"></h1>
       <p class="small" id="by" style="margin-top:.6rem"></p>
       <div class="price" id="price"></div>
@@ -32,16 +31,16 @@
 </section>
 <hr class="rule">
 <section class="block">
-  <div class="eyebrow">More from <span id="more-name"></span></div>
+  <h2 class="t">More from <span id="more-name"></span></h2>
   <div class="products" id="more"></div>
 </section>
-<script src="data/config.js?v=28"></script><script src="data/artists.js?v=28"></script><script src="data/products.js?v=28"></script><script src="assets/js/site.js?v=28"></script>
+<script src="data/config.js?v=35"></script><script src="data/artists.js?v=35"></script><script src="data/products.js?v=35"></script><script src="assets/js/site.js?v=35"></script>
 <script>
   const p = PRODUCTS.find(x => x.id === +qs('id')) || PRODUCTS[0];
   const a = ARTISTS.find(x => x.slug === p.artist);
   document.title = p.name + ' · Yang Editions';
   const g = id => document.getElementById(id), opts = g('opts');
-  g('img').src = p.img; g('img').alt = p.name; g('cat').textContent = p.cat; g('name').textContent = p.name; g('price').textContent = money(p.price, p.cur);
+  g('img').src = p.img; g('img').alt = p.name; g('name').textContent = p.name; g('price').textContent = money(p.price, p.cur);
   g('by').innerHTML = 'by <a href="artist.html?a=' + a.slug + '" style="border-bottom:1px solid var(--ink)">' + esc(a.name) + '</a>';
   g('spec').textContent = p.spec || ''; g('crumb').href = 'shop.html?artist=' + a.slug; g('crumb').textContent = a.name;
   document.getElementById('free').textContent = money(SITE.freeShippingOver);

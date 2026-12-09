@@ -6,14 +6,13 @@
 <link rel="icon" href="assets/img/seal.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=28">
+<link rel="stylesheet" href="assets/css/site.css?v=35">
 <title>Artist · Yang Editions</title>
 </head>
 <body data-page="artist" id="top">
 <section class="block pad-nav">
   <div class="artist-hero">
     <div>
-      <div class="eyebrow" id="tag"></div>
       <h1 class="display" id="name"></h1>
       <p class="lede" id="short"></p>
       <dl class="meta"><dt>Born</dt><dd id="years"></dd><dt>From</dt><dd id="origin"></dd></dl>
@@ -26,7 +25,6 @@
   <div class="two" style="align-items:start">
     <div class="bio" id="bio"></div>
     <div>
-      <div class="eyebrow">In the shop</div>
       <div id="shop-note"></div>
     </div>
   </div>
@@ -35,12 +33,12 @@
 <section class="block tight">
   <div class="pager"><a class="cta" id="prev"></a><a class="cta" id="next"></a></div>
 </section>
-<script src="data/config.js?v=28"></script><script src="data/artists.js?v=28"></script><script src="data/products.js?v=28"></script><script src="assets/js/site.js?v=28"></script>
+<script src="data/config.js?v=35"></script><script src="data/artists.js?v=35"></script><script src="data/products.js?v=35"></script><script src="assets/js/site.js?v=35"></script>
 <script>
   const slug = qs('a') || ARTISTS[0].slug, i = Math.max(0, ARTISTS.findIndex(a => a.slug === slug)), a = ARTISTS[i];
   document.title = a.name + ' · Yang Editions';
   const g = id => document.getElementById(id);
-  g('tag').textContent = a.tag; g('name').textContent = a.name; g('short').textContent = a.short; g('years').textContent = a.years; g('origin').textContent = a.origin;
+  g('name').textContent = a.name; g('short').textContent = a.short; g('years').textContent = a.years; g('origin').textContent = a.origin;
   g('photo').src = 'assets/img/artists/' + a.slug + '.jpg'; g('photo').alt = a.name;
   g('bio').innerHTML = a.bio.split(/\n\s*\n/).map(p => '<p>' + esc(p) + '</p>').join('');
   const items = PRODUCTS.filter(p => p.artist === a.slug);

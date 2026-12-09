@@ -1,0 +1,13 @@
+# Supabase project settings for Yang Editions.
+# The three functions are called by the shop's pages and by Stripe, not by signed-in users,
+# so the JWT check is off. Each one validates its own input: the checkout prices the bag on the server,
+# the webhook requires a Stripe signature, and order-status needs both the order number and its session id.
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.order-status]
+verify_jwt = false

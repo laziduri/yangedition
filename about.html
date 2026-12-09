@@ -6,47 +6,58 @@
 <link rel="icon" href="assets/img/seal.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=28">
+<link rel="stylesheet" href="assets/css/site.css?v=35">
 <title>About us · Yang Editions</title>
 <meta name="description" content="Yang Editions is the shop of Yang Gallery, a contemporary fine art gallery founded in 2005 with galleries in Singapore and Beijing.">
 </head>
 <body data-page="about" id="top">
 
-<!-- Facts on this page come from Yang Gallery's own About page (yanggallery.com.sg/about-us). -->
-<section class="block pad-nav">
-  <div class="eyebrow">About us</div>
-  <h1 class="display">Yang Gallery, since 2005</h1>
-  <p class="lede">Yang Editions is the shop of Yang Gallery, a contemporary fine art gallery founded in 2005, with galleries in Singapore and Beijing. For more than twenty years we have shown and placed work by established regional and international artists. Yang Editions brings that same eye, and that same care, to editions, objects and apparel you can take home today.</p>
-</section>
-
-<figure class="about-photo">
-  <img src="assets/img/gallery-front.jpg" alt="The entrance to Yang Gallery, Singapore, with its lit sign above the glass shopfront" loading="lazy">
-  <figcaption>Yang Gallery, Singapore</figcaption>
+<!-- Facts on this page come from Yang Gallery's own About page (yanggallery.com.sg/about-us).
+     Layout: a full-width 16:9 cover, then picture-and-text rows that alternate sides, then four cards.
+     Everything marked .rv fades in and drops into place; items in the same row arrive left to right. -->
+<figure class="about-cover">
+  <img src="assets/img/gallery-front.jpg" alt="The entrance to Yang Gallery, Singapore, with its lit sign above the glass shopfront">
 </figure>
 
-<section class="block">
-  <div class="about-cols">
-    <div>
-      <h2 class="t">The gallery</h2>
-      <p>Yang Gallery presents contemporary art in every form it takes: oil paintings, sculpture, watercolours, photography, prints, installations, and design that crosses into furniture and architecture.</p>
-      <p>Our consultants combine a deep knowledge of art with a clear view of the market. For two decades they have helped collectors build collections with confidence, with a service that is transparent, secure and professional from first conversation to delivery.</p>
-    </div>
-    <div>
-      <h2 class="t">Who we work with</h2>
-      <p>Our clients include museums and academies, luxury houses, major hotels, corporations, banks and technology firms, and private collectors around the world. We are always open to new collaborations between art and other fields.</p>
-      <p>Yang Editions is where that experience meets everyday life: the same artists, the same standards, at a scale and price that let more people begin.</p>
-    </div>
+<section class="about-intro">
+  <h1 class="display rv">Yang Gallery, since 2005</h1>
+  <p class="lede rv">Yang Editions is the shop of Yang Gallery, a contemporary fine art gallery founded in 2005, with galleries in Singapore and Beijing. For more than twenty years we have shown and placed work by established regional and international artists. Yang Editions brings that same eye, and that same care, to editions, objects and apparel you can take home today.</p>
+</section>
+
+<section class="about-row">
+  <figure class="rv"><img src="assets/img/hero-options/scene1-c.jpg" alt="Framed works by Yayoi Kusama and Zhang Xiaogang under spotlights on a dark gallery wall" loading="lazy"></figure>
+  <div class="rv">
+    <h2 class="t">The gallery</h2>
+    <p>Yang Gallery presents contemporary art in every form it takes: oil paintings, sculpture, watercolours, photography, prints, installations, and design that crosses into furniture and architecture.</p>
+    <p>Our consultants combine a deep knowledge of art with a clear view of the market. For two decades they have helped collectors build collections with confidence, with a service that is transparent, secure and professional from first conversation to delivery.</p>
   </div>
 </section>
 
-<hr class="rule">
+<section class="about-row flip">
+  <figure class="rv"><img src="assets/img/editorial/pumpkin.jpg" alt="A Yayoi Kusama pumpkin figure on a stack of books beside a crystal glass" loading="lazy"></figure>
+  <div class="rv">
+    <h2 class="t">Who we work with</h2>
+    <p>Our clients include museums and academies, luxury houses, major hotels, corporations, banks and technology firms, and private collectors around the world. We are always open to new collaborations between art and other fields.</p>
+    <a class="cta" href="artists.html">Meet the artists →</a>
+  </div>
+</section>
+
+<section class="about-row">
+  <figure class="rv"><img src="assets/img/editorial/cup.jpg" alt="A Yayoi Kusama red-dot cup and saucer on a stone table" loading="lazy"></figure>
+  <div class="rv">
+    <h2 class="t">Yang Editions</h2>
+    <p>Yang Editions is where that experience meets everyday life: the same artists and the same standards, at a scale and a price that let more people begin.</p>
+    <p>Affordable, with a way in at every price. Accessible, online or in person. Collectable, because every piece is the real thing.</p>
+    <a class="cta" href="shop.html">Shop all →</a>
+  </div>
+</section>
 
 <section class="block">
   <div class="about-facts">
-    <div><b>2005</b><span>Founded</span></div>
-    <div><b>Singapore · Beijing</b><span>Our galleries</span></div>
-    <div><b>Worldwide</b><span>Door-to-door shipping</span></div>
-    <div><b>PayPal · Cards · Transfer</b><span>Ways to pay; cash in the galleries</span></div>
+    <div class="rv"><b>2005</b><span>Founded</span></div>
+    <div class="rv"><b>Singapore · Beijing</b><span>Our galleries</span></div>
+    <div class="rv"><b>Worldwide</b><span>Door-to-door shipping</span></div>
+    <div class="rv"><b>Secure payment</b><span>Cards and bank transfer; cash in the galleries</span></div>
   </div>
 </section>
 
@@ -54,13 +65,13 @@
 
 <section class="block tight">
   <div class="visit">
-    <div><h3>Visit</h3><p id="a-address"></p></div>
-    <div><h3>Hours</h3><p id="a-hours"></p></div>
-    <div><h3>Talk to us</h3><p><a href="contact.html" style="border-bottom:1px solid var(--ink)">Contact us</a> · <a href="artists.html" style="border-bottom:1px solid var(--ink)">Meet the artists</a></p></div>
+    <div class="rv"><h3>Visit</h3><p id="a-address"></p></div>
+    <div class="rv"><h3>Hours</h3><p id="a-hours"></p></div>
+    <div class="rv"><h3>Talk to us</h3><p><a href="contact.html" style="border-bottom:1px solid var(--ink)">Contact us</a></p></div>
   </div>
 </section>
 
-<script src="data/config.js?v=28"></script><script src="data/artists.js?v=28"></script><script src="data/products.js?v=28"></script><script src="assets/js/site.js?v=28"></script>
+<script src="data/config.js?v=35"></script><script src="data/artists.js?v=35"></script><script src="data/products.js?v=35"></script><script src="assets/js/site.js?v=35"></script>
 <script>
   document.getElementById('a-address').textContent = SITE.address;
   document.getElementById('a-hours').textContent = SITE.hours;

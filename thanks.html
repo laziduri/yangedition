@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=35">
+<title>Thank you · Yang Editions</title>
+</head>
+<body data-page="checkout" id="top">
+<!-- Stripe sends the customer back here after paying. The page asks the server whether the order is paid; it never decides that itself. -->
+<section class="block pad-nav confirm">
+  <h1 class="display" id="t-title">Checking your payment…</h1>
+  <div class="num" id="t-num"></div>
+  <p class="lede" id="t-msg"></p>
+  <div id="t-lines" class="thanks-lines"></div>
+  <p id="t-more" style="margin-top:2rem;display:none"><a class="btn" href="checkout.html" id="t-more-btn"></a></p>
+  <p style="margin-top:1.6rem"><a class="cta" href="shop.html">Keep shopping →</a></p>
+</section>
+<script src="data/config.js?v=35"></script><script src="data/artists.js?v=35"></script><script src="data/products.js?v=35"></script><script src="assets/js/site.js?v=35"></script>
+<script>
+  (async function () {
+    const g = id => document.getElementById(id), S = SITE;
+    const number = qs('order') || '', session = qs('session_id') || '';
+    const fail = msg => { g('t-title').textContent = 'We could not confirm this order.'; g('t-msg').innerHTML = esc(msg) + ' If you were charged, your order is safe: write to <a href="mailto:' + esc(S.orderEmail) + '" style="border-bottom:1px solid var(--ink)">' + esc(S.orderEmail) + '</a> with your order number.'; g('t-num').textContent = number; };
+    if (!S.checkoutApi || !number || !session) return fail('This page needs an order to show.');
+
+    // the webhook usually lands first; if not, ask a few times
+    let o = null;
+    for (let i = 0; i < 6; i++) {
+      try {
+        const r = await fetch(S.checkoutApi.replace(/\/+$/, '') + '/order-status?order=' + encodeURIComponent(number) + '&session_id=' + encodeURIComponent(session));
+        if (r.status === 404 || r.status === 400) return fail('We could not find this order.');
+        if (r.ok) { o = await r.json(); if (o.status !== 'pending') break; }
+      } catch {}
+      await new Promise(r => setTimeout(r, 1500));
+    }
+    if (!o) return fail('We could not reach the shop just now.');
+
+    g('t-num').textContent = o.number;
+    const cents = n => money(n / 100, o.currency);
+    g('t-lines').innerHTML = o.items.map(l => `<div class="line"><span>${l.qty} × ${esc(l.name)}${l.opt ? ' (' + esc(l.opt) + ')' : ''}</span><span>${cents(l.unit * l.qty)}</span></div>`).join('')
+      + `<div class="line"><span>Delivery</span><span>${o.shipping ? cents(o.shipping) : (o.method === 'collect' ? 'Collect at the gallery' : 'Free')}</span></div><div class="line total"><span>Paid</span><b>${cents(o.total)}</b></div>`;
+
+    if (o.status === 'paid') {
+      g('t-title').textContent = 'Thank you, ' + (o.customer_name || '').split(' ')[0] + '.';
+      g('t-msg').textContent = o.method === 'collect' ? 'Your payment is received. We will email you when your order is ready to collect from Yang Gallery.' : 'Your payment is received. We will email you when your order is on its way.';
+      // the paid pieces leave the bag; a second payment for the other currency can skip the delivery fee
+      cart.clearCurrency(o.currency);
+      try { const p = JSON.parse(localStorage.getItem('ye-paying') || 'null'); if (p && p.order === o.number) localStorage.setItem('ye-linked', JSON.stringify({ number: o.number, email: p.email })); localStorage.removeItem('ye-paying'); } catch {}
+      const left = cart.sums(), cur = Object.keys(left)[0];
+      if (cur) { g('t-more').style.display = ''; g('t-more-btn').textContent = 'Pay for your ' + (cur === 'USD' ? 'US dollar' : 'Singapore dollar') + ' pieces: ' + money(left[cur], cur); }
+      else { try { localStorage.removeItem('ye-linked'); } catch {} }
+    } else if (o.status === 'pending') {
+      g('t-title').textContent = 'Your payment is being confirmed.';
+      g('t-msg').textContent = 'Some payment methods take a moment. We will email you as soon as it is confirmed. You do not need to pay again.';
+    } else {
+      g('t-title').textContent = 'This payment did not go through.';
+      g('t-msg').textContent = 'Nothing was charged. Your bag is still here if you would like to try again.';
+      g('t-more').style.display = ''; g('t-more-btn').textContent = 'Back to checkout';
+    }
+  })();
+</script>
+</body>
+</html>

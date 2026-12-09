@@ -80,7 +80,7 @@
   const foot = document.createElement('footer'); foot.className = 'site';
   const artistsLinks = (window.ARTISTS || []).slice(0, 6).map(a => `<li><a href="artist.html?a=${a.slug}">${esc(a.name)}</a></li>`).join('');
   foot.innerHTML = `<div class="top">
-      <div><div class="wm" aria-label="Yang Editions">${WORDMARK}</div><p class="small" style="margin-top:1.2rem;max-width:28rem">${esc(window.SITE.tagline)}</p></div>
+      <div><div class="wm" aria-label="Yang Editions">${WORDMARK}</div></div>
       <div><h4>Artists</h4><ul>${artistsLinks}<li><a href="artists.html">All artists</a></li></ul></div>
       <div><h4>Shop</h4><ul><li><a href="shop.html">Shop by artist</a></li><li><a href="shop.html?artist=basquiat">Basquiat</a></li><li><a href="shop.html?cat=Apparel">Apparel</a></li><li><a href="shop.html?cat=Wall%20Art">Wall art</a></li></ul></div>
       <div><h4>Visit</h4><ul><li>${esc(window.SITE.address)}</li><li>${esc(window.SITE.hours)}</li><li><a href="mailto:${esc(window.SITE.orderEmail)}">${esc(window.SITE.orderEmail)}</a></li><li><a href="https://instagram.com/${esc(window.SITE.instagram)}" target="_blank" rel="noopener">@${esc(window.SITE.instagram)}</a></li></ul></div>
@@ -125,9 +125,15 @@
     lines() { return this.items.map(i => ({ ...i, p: prod(i.id) })).filter(i => i.p); },
     // totals per currency, e.g. { SGD: 1420, USD: 880 }; the two are never added together
     sums() { const t = {}; this.lines().forEach(i => { const c = i.p.cur || window.SITE.currency; t[c] = (t[c] || 0) + i.p.price * i.qty; }); return t; },
-    sumText(extraSGD = 0) { const t = this.sums(); if (extraSGD) t.SGD = (t.SGD || 0) + extraSGD; const k = Object.keys(t).sort(); return k.length ? k.map(c => money(t[c], c)).join(' + ') : money(0); },
+    sumText(extra = 0, extraCur = this.shipCur()) { const t = this.sums(); if (extra) t[extraCur] = (t[extraCur] || 0) + extra; const k = Object.keys(t).sort(); return k.length ? k.map(c => money(t[c], c)).join(' + ') : money(0); },
     subtotal() { const t = this.sums(); return (t.SGD || 0) + (t.USD || 0) * (window.SITE.usdToSgd || 1.3); },   // rough SGD value, only for the free-delivery check
-    shipping(method) { if (method === 'collect') return 0; const s = this.subtotal(); return s >= window.SITE.freeShippingOver ? 0 : window.SITE.shippingSG; },
+    // Delivery follows the same rule as the payment server (supabase/functions/_shared/pricing.ts):
+    // the fee is in Singapore dollars when the bag has any, otherwise in US dollars, and it is charged once.
+    shipCur() { const t = this.sums(); return ('SGD' in t || !Object.keys(t).length) ? 'SGD' : 'USD'; },
+    shipping(method) { if (method === 'collect') return 0; const s = this.subtotal(); if (s >= window.SITE.freeShippingOver) return 0; return this.shipCur() === 'USD' ? window.SITE.shippingUSD : window.SITE.shippingSG; },
+    // the currency to pay first; a bag with both is paid in two steps
+    payCur() { const t = this.sums(); return 'SGD' in t ? 'SGD' : (Object.keys(t)[0] || 'SGD'); },
+    clearCurrency(cur) { this.items = this.items.filter(i => { const p = prod(i.id); return p && (p.cur || window.SITE.currency) !== cur; }); save(this.items); render(); },
     count() { return this.items.reduce((s, i) => s + i.qty, 0); },
   };
   window.cart = cart; window.money = money; window.esc = esc; window.say = say;

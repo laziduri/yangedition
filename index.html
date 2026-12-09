@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=28">
+<link rel="stylesheet" href="assets/css/site.css?v=35">
 </head>
 <body data-page="home" id="top" class="has-hero">
 
@@ -48,7 +48,6 @@
 
 <section class="block" id="featured">
   <div class="bs-head">
-    <div class="eyebrow">In the shop</div>
     <h2>Best sellers</h2>
     <a class="cta" href="shop.html">See the whole shop →</a>
   </div>
@@ -59,7 +58,6 @@
 <section id="spin" aria-label="Authentic pieces from Yang Gallery">
   <div class="in">
     <div class="copy">
-      <div class="eyebrow">The real thing</div>
       <h2 class="display">Authentic, from a gallery you can visit.</h2>
       <p>Yang Gallery has placed work by leading artists since 2005. Everything here comes through the same hands.</p>
       <ul class="promise">
@@ -71,7 +69,7 @@
     <figure class="stage">
       <canvas id="spin-gl" aria-hidden="true"></canvas>
       <img id="spin-still" src="assets/img/products/72.jpg" alt="Yayoi Kusama, Pumpkin, a yellow cast-resin figure with black dots">
-      <figcaption><a href="product.html?id=72">Yayoi Kusama, <i>Pumpkin</i>, cast resin, 2015</a><span id="spin-price"></span></figcaption>
+      <a class="to-piece" href="product.html?id=72" aria-label="Yayoi Kusama, Pumpkin: view the piece"></a>
     </figure>
   </div>
 </section>
@@ -81,7 +79,6 @@
 <section class="strip">
   <div class="block">
     <div class="rv">
-      <div class="eyebrow">Yang Gallery</div>
       <h2 class="t">From the gallery floor to your door.</h2>
       <p class="lede">Yang Editions is the shop of Yang Gallery, Singapore. Every piece is sourced from the artist's studio or official estate, and can be collected at the gallery or delivered islandwide.</p>
       <a class="cta" href="contact.html">Visit us →</a>
@@ -90,7 +87,7 @@
   </div>
 </section>
 
-<script src="data/config.js?v=28"></script><script src="data/artists.js?v=28"></script><script src="data/products.js?v=28"></script><script src="assets/js/site.js?v=28"></script>
+<script src="data/config.js?v=35"></script><script src="data/artists.js?v=35"></script><script src="data/products.js?v=35"></script><script src="assets/js/site.js?v=35"></script>
 <script>
   // ---------- hero ----------
   (function () {
@@ -104,6 +101,7 @@
     Promise.race([Promise.all([ready(hall), ready(museum)]), new Promise(r => setTimeout(r, 4000))]).then(() => stage.classList.add('ready'));
     if (reduce) { stage.classList.add('ready', 'settled'); document.body.classList.add('arrived'); }
     setTimeout(() => document.body.classList.add('arrived'), 7000);   // belt and braces: the header always appears
+    addEventListener('scroll', () => { if (scrollY > 60) document.body.classList.add('arrived'); }, { passive: true });   // scrolling on early brings it at once
     // Step 2. Pressing Shop while the hero is on screen: the hall carries on into the painting, then the shop opens.
     document.addEventListener('click', e => {
       const a = e.target.closest('a[data-zoom]');
@@ -128,8 +126,6 @@
   // best sellers: the ids listed in data/config.js, in that order
   const pick = (SITE.bestSellers || []).map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
   document.getElementById('feature').innerHTML = pick.map(productCard).join('');
-  // spotlight price comes from the product data, so it stays right if the price changes
-  const spinP = PRODUCTS.find(p => p.id === 72); if (spinP) document.getElementById('spin-price').textContent = money(spinP.price, spinP.cur);
   reveal();
 </script>
 <script type="importmap">

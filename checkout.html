@@ -6,12 +6,11 @@
 <link rel="icon" href="assets/img/seal.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/site.css?v=28">
+<link rel="stylesheet" href="assets/css/site.css?v=35">
 <title>Checkout · Yang Editions</title>
 </head>
 <body data-page="checkout" id="top">
 <section class="block pad-nav" id="co-wrap">
-  <div class="eyebrow">Checkout</div>
   <h1 class="display">Nearly there.</h1>
   <div class="co" style="margin-top:4vh">
     <form class="form" id="form" novalidate>
@@ -38,14 +37,13 @@
   </div>
 </section>
 <section class="block pad-nav confirm" id="done" style="display:none">
-  <div class="eyebrow">Order received</div>
   <h1 class="display">Thank you.</h1>
   <div class="num" id="onum"></div>
   <p class="lede" id="done-msg"></p>
   <pre id="receipt"></pre>
   <p style="margin-top:1.6rem"><a class="btn" id="mail-again" href="">Email this order to us</a> <a class="cta" href="shop.html" style="margin-left:1.2rem">Keep shopping →</a></p>
 </section>
-<script src="data/config.js?v=28"></script><script src="data/artists.js?v=28"></script><script src="data/products.js?v=28"></script><script src="assets/js/site.js?v=28"></script>
+<script src="data/config.js?v=35"></script><script src="data/artists.js?v=35"></script><script src="data/products.js?v=35"></script><script src="assets/js/site.js?v=35"></script>
 <script>
   const S = SITE, form = document.getElementById('form'), sum = document.getElementById('summary');
   document.getElementById('ship-note').textContent = money(S.shippingSG) + ', free above ' + money(S.freeShippingOver) + '.';
@@ -53,15 +51,34 @@
   if (S.paymentLink) { const pl = document.getElementById('paylink'); pl.href = S.paymentLink; pl.style.display = ''; }
   const method = () => form.querySelector('[name=method]:checked').value;
   form.querySelectorAll('[name=method]').forEach(r => r.onchange = () => { document.getElementById('addr').style.display = method() === 'deliver' ? 'grid' : 'none'; drawSum(); });
+  const PAY = !!S.checkoutApi;   // true once the Stripe checkout is switched on in data/config.js
+  const place = document.getElementById('place');
+  document.getElementById('email').addEventListener('input', () => drawSum());   // the delivery line depends on who is paying
   function drawSum() {
-    const lines = cart.lines(), ship = cart.shipping(method()), sub = cart.subtotal();
-    if (!lines.length) { sum.innerHTML = '<h3>Your order</h3><p class="small">Your cart is empty.</p><a class="cta" href="shop.html">Go to the shop</a>'; document.getElementById('place').disabled = true; return; }
-    document.getElementById('place').disabled = false;
+    const lines = cart.lines(), shipCur = cart.shipCur(), sums = cart.sums(), two = Object.keys(sums).length > 1;
+    // Second step of a two-currency bag: delivery was paid with the first order, as long as it is the same person and the same delivery choice.
+    // (The server applies exactly this rule; see create-checkout.)
+    let linked = null, saved = null; try { linked = JSON.parse(localStorage.getItem('ye-linked') || 'null'); saved = JSON.parse(localStorage.getItem('ye-customer') || 'null'); } catch {}
+    const emailNow = (document.getElementById('email').value || '').trim().toLowerCase();
+    const paidAlready = PAY && !!linked && linked.email === emailNow && !!saved && saved.method === method() && method() === 'deliver';
+    const ship = paidAlready ? 0 : cart.shipping(method());
+    if (!lines.length) { sum.innerHTML = '<h3>Your order</h3><p class="small">Your cart is empty.</p><a class="cta" href="shop.html">Go to the shop</a>'; place.disabled = true; return; }
+    place.disabled = false;
     sum.innerHTML = '<h3>Your order</h3>' + lines.map(i => `<div class="ci"><img src="${i.p.img}" alt=""><div><h4>${esc(i.p.name)}</h4><div class="k">${i.opt ? esc(i.opt) + ' · ' : ''}× ${i.qty}</div></div><div class="p">${money(i.p.price * i.qty, i.p.cur)}</div></div>`).join('')
-      + `<div class="line" style="margin-top:1rem"><span>Subtotal</span><span>${cart.sumText()}</span></div><div class="line"><span>Delivery</span><span>${ship ? money(ship) : 'Free'}</span></div><div class="line total"><span>Total</span><b>${cart.sumText(ship)}</b></div>`
-      + (Object.keys(cart.sums()).length > 1 ? '<p class="small" style="margin-top:.8rem">Pieces are charged in the currency they are listed in.</p>' : '');
+      + `<div class="line" style="margin-top:1rem"><span>Subtotal</span><span>${cart.sumText()}</span></div><div class="line"><span>Delivery</span><span>${ship ? money(ship, shipCur) : (paidAlready ? 'Paid with your first order' : 'Free')}</span></div><div class="line total"><span>Total</span><b>${cart.sumText(ship)}</b></div>`
+      + (two ? `<p class="small" style="margin-top:.8rem">Pieces are charged in the currency they are listed in${PAY ? ', so this bag is paid in two steps: Singapore dollars first, then US dollars' : ''}.</p>` : '');
+    if (PAY) {
+      const cur = cart.payCur(), amount = sums[cur] + (shipCur === cur ? ship : 0);
+      place.textContent = 'Pay ' + money(amount, cur);
+      document.getElementById('pay-note').textContent = 'You will pay on Stripe\u2019s secure page. We never see your card details.';
+    }
   }
   document.addEventListener('cart:change', drawSum); drawSum();
+  // details typed before are remembered on this device, so a second payment does not mean typing them again
+  try { const c = JSON.parse(localStorage.getItem('ye-customer') || 'null'); if (c) { for (const k of ['name', 'email', 'phone', 'address', 'unit', 'postal']) if (c[k]) document.getElementById(k).value = c[k];
+    if (c.method === 'deliver') { form.querySelector('[name=method][value=deliver]').checked = true; document.getElementById('addr').style.display = 'grid'; }
+    drawSum(); } } catch {}
+  if (qs('cancelled') === '1') { say('Payment cancelled. Your bag is still here.'); history.replaceState(null, '', 'checkout.html'); }
 
   function receiptText(o) {
     return [`Order ${o.number}`, `Date: ${o.date}`, '', ...o.items.map(i => `${i.qty} × ${i.name}${i.opt ? ' (' + i.opt + ')' : ''} — ${money(i.price * i.qty, i.cur)}`), '',
@@ -74,6 +91,26 @@
     const need = ['name', 'email', 'phone'].concat(method() === 'deliver' ? ['address', 'postal'] : []);
     const miss = need.find(id => !v(id)); if (miss) { say('Please fill in ' + miss); document.getElementById(miss).focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { say('Check your email address'); return; }
+    const fullAddress = method() === 'deliver' ? [v('address'), v('unit'), 'Singapore ' + v('postal')].filter(Boolean).join(', ') : '';
+    try { localStorage.setItem('ye-customer', JSON.stringify({ name: v('name'), email: v('email'), phone: v('phone'), address: v('address'), unit: v('unit'), postal: v('postal'), method: method() })); } catch {}
+
+    // ----- Stripe: the server prices the bag, records the order and returns the payment page -----
+    if (PAY) {
+      const cur = cart.payCur(); let linked = null; try { linked = JSON.parse(localStorage.getItem('ye-linked') || 'null'); } catch {}
+      place.disabled = true; const label = place.textContent; place.textContent = 'Opening secure payment…';
+      try {
+        const r = await fetch(S.checkoutApi.replace(/\/+$/, '') + '/create-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: cart.items.map(i => ({ id: i.id, opt: i.opt, qty: i.qty })), currency: cur, method: method(), name: v('name'), email: v('email'), phone: v('phone'), address: fullAddress, note: v('note'),
+            linkedOrder: linked && linked.email === v('email').toLowerCase() ? linked.number : '' }) });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok || !data.url) throw new Error(data.error || 'We could not start the payment. Please try again.');
+        try { localStorage.setItem('ye-paying', JSON.stringify({ order: data.order, currency: data.currency, email: v('email').toLowerCase(), method: method() })); } catch {}
+        location.href = data.url;
+      } catch (err) { say(err.message); place.disabled = false; place.textContent = label; }
+      return;
+    }
+
+    // ----- email-order mode (no payment server configured) -----
     const lines = cart.lines(), ship = cart.shipping(method()), sub = cart.subtotal();
     const o = { number: 'YE-' + Date.now().toString(36).toUpperCase(), date: new Date().toLocaleString('en-SG'), items: lines.map(i => ({ id: i.id, name: i.p.name, opt: i.opt, qty: i.qty, price: i.p.price, cur: i.p.cur || S.currency })),
       subtotal: cart.sumText(), shipping: ship, total: cart.sumText(ship), sums: cart.sums(), name: v('name'), email: v('email'), phone: v('phone'), method: method(),
