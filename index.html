@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=37">
+<link rel="stylesheet" href="assets/css/site.css?v=38">
 </head>
 <body data-page="home" id="top" class="has-hero">
 
@@ -26,12 +26,12 @@
       <source media="(max-width: 700px)" srcset="assets/img/hero-dark-1400.jpg">
       <img id="hero-next" src="assets/img/hero-dark.jpg" alt="">
     </picture>
-    <!-- The film version of the same two steps. Three clips, each pinned to the same frames as its neighbours:
-         arrive (museum -> hall), hold (a quiet loop of the hall), shop (hall -> into the painting).
+    <!-- The film version of the same two steps. Two clips, pinned to the same frames as each other:
+         arrive (museum -> hall, then it rests still on its last frame) and shop (hall -> into the painting).
          The script picks 1080p or 720p files by screen size, and falls back to the pictures above if video cannot play. -->
     <video class="film arrive" muted playsinline preload="auto" poster="assets/video/hero-poster.jpg"></video>
-    <video class="film hold" muted playsinline loop preload="auto"></video>
     <video class="film shop" muted playsinline preload="none"></video>
+    <div class="glow"></div>
     <div class="end">
       <p class="line">Affordable<i>·</i>Accessible<i>·</i>Collectable</p>
       <div class="links"><a href="artists.html">The artists</a><a href="shop.html" data-zoom>Shop now</a></div>
@@ -93,7 +93,7 @@
   </div>
 </section>
 
-<script src="data/config.js?v=37"></script><script src="data/artists.js?v=37"></script><script src="data/products.js?v=37"></script><script src="assets/js/site.js?v=37"></script>
+<script src="data/config.js?v=38"></script><script src="data/artists.js?v=38"></script><script src="data/products.js?v=38"></script><script src="assets/js/site.js?v=38"></script>
 <script>
   // ---------- hero ----------
   (function () {
@@ -121,35 +121,40 @@
     // ---------- the film version ----------
     // Takes over from the pictures only once the arrival clip is actually playing. Anything that fails leaves the pictures in charge.
     if (reduce) return;
-    const [vArrive, vHold, vShop] = ['arrive', 'hold', 'shop'].map(n => stage.querySelector('video.' + n));
+    const [vArrive, vShop] = ['arrive', 'shop'].map(n => stage.querySelector('video.' + n));
     const q = innerWidth < 700 ? '720' : '1080';
-    vArrive.src = `assets/video/hero-1-arrive-${q}.mp4`; vHold.src = `assets/video/hero-2-hold-${q}.mp4`; vShop.dataset.src = `assets/video/hero-3-shop-${q}.mp4`;
-    const show = v => { for (const x of [vArrive, vHold, vShop]) x.classList.toggle('on', x === v); };
+    vArrive.src = `assets/video/hero-1-arrive-${q}.mp4`; vShop.dataset.src = `assets/video/hero-3-shop-${q}.mp4`;
+    const show = v => { for (const x of [vArrive, vShop]) x.classList.toggle('on', x === v); };
     const land = () => { stage.classList.add('landed'); document.body.classList.add('arrived'); };
     let filmOn = false;
     vArrive.play().then(() => {
       filmOn = true; stage.classList.add('film'); show(vArrive);
       vShop.src = vShop.dataset.src; vShop.preload = 'auto'; vShop.load();     // get the Shop clip ready while the visitor watches
     }).catch(() => { /* autoplay refused or no file: the pictures carry on */ });
-    // the words come up as the camera settles in the hall, then the hall holds on a quiet loop
-    vArrive.addEventListener('timeupdate', () => { if (vArrive.duration && vArrive.duration - vArrive.currentTime < 0.9) land(); });
-    vArrive.addEventListener('ended', () => { land(); vHold.currentTime = 0; vHold.play().then(() => show(vHold)).catch(() => {}); });
+    // the words come up as the camera settles in the hall; the clip then simply rests, still, on its last frame
+    vArrive.addEventListener('timeupdate', () => { if (vArrive.duration && vArrive.duration - vArrive.currentTime < 0.5) land(); });
+    vArrive.addEventListener('ended', land);
     vArrive.addEventListener('error', () => { if (filmOn) { stage.classList.remove('film'); land(); } });
 
-    // pressing Shop with the film running: play the Shop clip, whiten at the end, open the shop
+    // pressing Shop with the film running: the Shop clip carries the camera to the painting, then it keeps pushing in
+    // while light closes in from around the edges, goes white, and the shop opens
     document.addEventListener('click', e => {
       const a = e.target.closest('a[data-zoom]');
       if (!filmOn || !a || e.metaKey || e.ctrlKey || e.shiftKey || e.button || scrollY > innerHeight * 0.5) return;
       e.stopImmediatePropagation(); e.preventDefault();
       document.body.classList.add('going'); stage.classList.add('leaving');
       const go = () => { location.href = a.getAttribute('href'); };
-      const fallback = setTimeout(go, 7000);                       // never strand the visitor if the clip stalls
+      const fallback = setTimeout(go, 4000);                       // never strand the visitor if the clip stalls
       vShop.currentTime = 0;
       vShop.play().then(() => show(vShop)).catch(() => { clearTimeout(fallback); stage.classList.add('go'); setTimeout(go, 1400); });
-      vShop.addEventListener('timeupdate', function t() { if (vShop.duration && vShop.duration - vShop.currentTime < 0.6) { stage.classList.add('whiten'); vShop.removeEventListener('timeupdate', t); } });
-      vShop.addEventListener('ended', () => { clearTimeout(fallback); setTimeout(go, 250); }, { once: true });
+      vShop.addEventListener('timeupdate', function t() { if (vShop.duration && vShop.duration - vShop.currentTime < 0.5) { stage.classList.add('flare'); vShop.removeEventListener('timeupdate', t); } });
+      vShop.addEventListener('ended', () => { clearTimeout(fallback); stage.classList.add('whiten'); setTimeout(go, 380); }, { once: true });
     }, true);
-    addEventListener('pageshow', e => { if (e.persisted && filmOn) { stage.classList.remove('leaving', 'whiten'); vHold.play().then(() => show(vHold)).catch(() => {}); } });
+    addEventListener('pageshow', e => {                              // back from the shop: the still hall again
+      if (!e.persisted || !filmOn) return;
+      stage.classList.remove('leaving', 'flare', 'whiten'); document.body.classList.remove('going');
+      if (vArrive.duration) vArrive.currentTime = vArrive.duration; show(vArrive); land();
+    });
   })();
 
   // carousel: the track holds the list twice so the slide loop is seamless

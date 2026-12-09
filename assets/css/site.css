@@ -129,11 +129,20 @@ body.going #nav { opacity:0; }
 #stage video.film { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; opacity:0; pointer-events:none; background:transparent; }
 #stage video.film.on { opacity:1; }
 #stage.film picture { visibility:hidden; }
-#stage.film .end { padding-bottom:clamp(22px,4vh,44px); animation:none; opacity:0; transform:translateY(16px); transition:opacity 1.2s .2s, transform 1.4s .2s cubic-bezier(.22,1,.36,1); }
+#stage.film .end { padding-bottom:clamp(22px,4vh,44px); animation:none; opacity:0; transform:translateY(16px); transition:opacity .8s, transform 1s cubic-bezier(.22,1,.36,1); }
 #stage.film.landed .end { opacity:1; transform:none; }
 #stage.film.leaving .end { opacity:0; transition:opacity .4s; }
-#stage.film .veil { transition:opacity .6s ease-in; }
+#stage.film .veil { transition:opacity .35s ease-in; }
 #stage.film.whiten .veil { opacity:1; }
+/* After the Shop clip reaches the painting: keep pushing in, and let light close in from around the edges */
+#stage .glow { position:absolute; inset:-25%; z-index:3; pointer-events:none; opacity:0; transform:scale(1.9);
+  background:radial-gradient(ellipse at 50% 48%, rgba(255,251,244,0) 22%, rgba(255,251,244,.5) 46%, #fff 70%); }
+#stage.flare .glow { opacity:1; transform:scale(1); transition:opacity .45s ease-in, transform .8s cubic-bezier(.45,0,.85,.4); }
+#stage video.film.shop { transform-origin:50% 48%; }
+#stage.flare video.film.shop { transform:scale(2.6); transition:transform .9s cubic-bezier(.5,0,.9,.45); }
+/* a soft dark fall-off along the bottom so the line and links read cleanly over the floor */
+#stage .end::before { content:''; position:absolute; left:0; right:0; bottom:0; height:max(48vh,100%); z-index:-1; pointer-events:none;
+  background:linear-gradient(to top, rgba(0,0,0,.62) 0%, rgba(0,0,0,.42) 35%, rgba(0,0,0,.14) 70%, rgba(0,0,0,0) 100%); }
 
 /* header over the hero: clear (no bar), ink, with a row of links under the wordmark */
 #nav .row { display:none; }
