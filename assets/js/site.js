@@ -101,7 +101,7 @@
       <div>${SVC.phone}<h4>Client service</h4><p>${esc(S.hours)}.<br><a href="contact.html">Contact us</a></p></div>
       <div>${SVC.lock}<h4>Authenticity</h4><p>Every piece is sourced from the artist's studio or official estate.</p></div>
     </div>`;
-  scroller.append(svc);
+  if (page === 'home') scroller.append(svc);   // the service strip belongs on the home page only
   scroller.append(foot);
 
   // ---------- toast ----------

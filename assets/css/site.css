@@ -342,32 +342,26 @@ body.cart-open #cart { transform:none; } body.cart-open #cart-overlay { opacity:
 .strip .block { display:grid; grid-template-columns:1fr 1fr; gap:5vw; align-items:center; }
 @media (max-width:800px){ .strip .block { grid-template-columns:1fr; } }
 
-/* ---- spotlight: a piece in 3D that turns as you scroll (home) ---- */
-#spin { position:relative; height:300vh; background:#fff; }
-#spin .pin { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; background:#fff; }
-#spin-gl, #spin-still { position:absolute; top:50%; left:62%; transform:translate(-50%,-50%); }
-#spin-gl { width:min(62vw,860px); height:min(86vh,860px); }
-#spin-still { width:min(40vw,520px); height:auto; mix-blend-mode:multiply; transition:opacity .6s; }
+/* ---- why buy here: the gallery's promise beside a real piece, turning slowly (home) ---- */
+#spin { background:#fff; }
+#spin .in { max-width:var(--max); margin:0 auto; padding:8vh var(--gutter); display:grid; grid-template-columns:1fr 1fr; gap:5vw; align-items:center; }
+#spin .copy p { margin-top:1.1rem; color:#333; font-size:1rem; line-height:1.65; max-width:34rem; }
+#spin .promise { list-style:none; display:grid; grid-template-columns:repeat(3,auto); gap:1.4rem 2.4rem; margin:2rem 0 1.6rem; justify-content:start; }
+#spin .promise b { display:block; font-weight:300; font-size:1.5rem; letter-spacing:-.01em; }
+#spin .promise span { display:block; margin-top:.25rem; font-size:.75rem; color:var(--mute); max-width:13ch; line-height:1.4; }
+#spin .stage { position:relative; aspect-ratio:1; max-height:70vh; width:100%; margin:0 auto; }
+#spin-gl, #spin-still { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); }
+#spin-gl { width:100%; height:100%; }
+#spin-still { width:52%; height:auto; mix-blend-mode:multiply; transition:opacity .6s; }
 #spin.live #spin-still { opacity:0; pointer-events:none; }
-#spin .copy { position:absolute; left:var(--gutter); top:50%; transform:translateY(-50%); max-width:min(30rem,36vw); z-index:2; }
-#spin .copy .display { font-size:clamp(1.6rem,2.6vw,2.2rem); }
-#spin .copy p { margin-top:1.2rem; color:#333; font-size:1rem; line-height:1.6; }
-#spin .spec { display:grid; grid-template-columns:auto 1fr; gap:.4rem 1.6rem; margin-top:1.6rem; font-size:.9rem; }
-#spin .spec dt { font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--mute); padding-top:.15rem; }
-#spin .buy { margin-top:2rem; display:flex; align-items:center; gap:1.4rem; }
-#spin .buy span { font-size:1.1rem; }
-#spin .angle { position:absolute; right:var(--gutter); bottom:9vh; text-align:right; font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; color:var(--mute); }
-#spin .angle b { display:block; font-weight:200; font-size:2.6rem; letter-spacing:-.02em; color:var(--ink); font-variant-numeric:tabular-nums; }
-#spin .dial { position:absolute; left:62%; bottom:6vh; transform:translateX(-50%); width:min(280px,50vw); height:1px; background:#d6d3d0; }
-#spin .dial i { position:absolute; top:-3px; left:0; width:7px; height:7px; border-radius:50%; background:var(--ink); transform:translateX(-50%); }
-#spin .hint { position:absolute; left:62%; bottom:calc(6vh + 16px); transform:translateX(-50%); font-size:.66rem; letter-spacing:.3em; text-transform:uppercase; color:var(--mute); transition:opacity .4s; white-space:nowrap; }
+#spin figcaption { position:absolute; left:0; right:0; bottom:2%; text-align:center; font-size:.78rem; color:var(--mute); }
+#spin figcaption a { color:var(--ink); border-bottom:1px solid var(--line); }
+#spin figcaption span { margin-left:.8rem; }
 @media (max-width:800px){
-  #spin-gl, #spin-still, #spin .dial, #spin .hint { left:50%; }
-  #spin-gl { top:34%; width:100vw; height:56vh; } #spin-still { top:34%; width:70vw; }
-  #spin .copy { top:auto; bottom:4vh; transform:none; max-width:none; right:var(--gutter); }
-  #spin .copy p, #spin .spec { display:none; }
-  #spin .copy .display { font-size:1.6rem; }
-  #spin .angle { bottom:auto; top:12vh; } #spin .dial { bottom:auto; top:62%; } #spin .hint { bottom:auto; top:calc(62% + 14px); }
+  #spin .in { grid-template-columns:1fr; padding:6vh var(--gutter); }
+  #spin .stage { order:-1; max-height:none; }
+  #spin .promise { grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+  #spin .promise b { font-size:1.2rem; }
 }
 
 /* ---- best sellers (home) ---- */

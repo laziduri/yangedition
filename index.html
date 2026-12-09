@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=23">
+<link rel="stylesheet" href="assets/css/site.css?v=25">
 </head>
 <body data-page="home" id="top" class="has-hero">
 
@@ -55,21 +55,26 @@
   <div class="products" id="feature"></div>
 </section>
 
-<!-- Spotlight: one piece in 3D on a white stage. The page pins while the visitor scrolls, and the scroll turns the piece through one full revolution. -->
-<section id="spin" aria-label="Yayoi Kusama, Pumpkin">
-  <div class="pin">
-    <canvas id="spin-gl" aria-hidden="true"></canvas>
-    <img id="spin-still" src="assets/img/products/72.jpg" alt="Yayoi Kusama, Pumpkin cast resin figure in yellow with black dots">
+<!-- Why buy here: the gallery's promise, beside a real piece turning slowly on a white stage. -->
+<section id="spin" aria-label="Authentic pieces from Yang Gallery">
+  <div class="in">
     <div class="copy">
-      <div class="eyebrow">Yayoi Kusama</div>
-      <h2 class="display">Pumpkin</h2>
-      <p>Kusama has drawn pumpkins since childhood, when her family grew plants and seeds in Matsumoto. She loved their generous, unpretentious form, and covered them in the dots that became her signature. This yellow pumpkin is a small cast-resin figure: ten centimetres of her best-known motif, made in 2015.</p>
-      <dl class="spec"><dt>Medium</dt><dd>Cast resin</dd><dt>Size</dt><dd>10 cm</dd><dt>Year</dt><dd>2015</dd></dl>
-      <div class="buy"><span id="spin-price"></span><a class="btn" href="product.html?id=72">View the piece</a></div>
+      <div class="eyebrow">The real thing</div>
+      <h2 class="display">Authentic, from a gallery you can visit.</h2>
+      <p>For more than twenty years Yang Gallery has worked with artists, their studios and their official estates. Every piece in Yang Editions comes through those same hands, so what you buy here is exactly what it says it is.</p>
+      <p>Come and see us in Singapore, or shop from home. Either way, you are buying from people who have spent two decades in contemporary art.</p>
+      <ul class="promise">
+        <li><b>20+</b><span>years in contemporary art</span></li>
+        <li><b>Direct</b><span>from studios and official estates</span></li>
+        <li><b>Singapore</b><span>a gallery you can walk into</span></li>
+      </ul>
+      <a class="cta" href="about.html">About Yang Gallery →</a>
     </div>
-    <div class="angle">Angle<b id="spin-deg">0°</b></div>
-    <div class="dial"><i id="spin-dot"></i></div>
-    <div class="hint" id="spin-hint">Scroll to turn it</div>
+    <figure class="stage">
+      <canvas id="spin-gl" aria-hidden="true"></canvas>
+      <img id="spin-still" src="assets/img/products/72.jpg" alt="Yayoi Kusama, Pumpkin, a yellow cast-resin figure with black dots">
+      <figcaption><a href="product.html?id=72">Yayoi Kusama, <i>Pumpkin</i>, cast resin, 2015</a><span id="spin-price"></span></figcaption>
+    </figure>
   </div>
 </section>
 
@@ -87,7 +92,7 @@
   </div>
 </section>
 
-<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script src="data/config.js?v=25"></script><script src="data/artists.js?v=25"></script><script src="data/products.js?v=25"></script><script src="assets/js/site.js?v=25"></script>
 <script>
   // ---------- hero ----------
   (function () {
@@ -129,24 +134,24 @@
 } }
 </script>
 <script type="module">
-  // ---------- spotlight: the pumpkin turns one full revolution as the section scrolls past ----------
+  // ---------- spotlight: the pumpkin turns slowly on its own while the section is on screen ----------
   // If WebGL or the model is unavailable, the product photo stays in its place.
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const sec = document.getElementById('spin'), canvas = document.getElementById('spin-gl');
-  const degEl = document.getElementById('spin-deg'), dot = document.getElementById('spin-dot'), hint = document.getElementById('spin-hint');
   try {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;   // keeps the yellow as saturated as the real piece
+    // no tone mapping keeps the yellow true; the lights are kept low so the resin glows without glaring
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const scene = new THREE.Scene();
     scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;   // soft studio reflections on the glossy resin
     const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
-    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.5, 4, 3); key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; scene.add(key);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4de, 0.6));
+    const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(2.5, 4, 3); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; scene.add(key);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4de, 0.3));
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.12 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     const holder = new THREE.Group(); scene.add(holder);
@@ -158,23 +163,21 @@
     await new Promise(res => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); res(); } }, { rootMargin: '150% 0px' }); io.observe(sec); });
     const gltf = await new GLTFLoader().loadAsync('assets/models/kusama-pumpkin.glb');
     const model = gltf.scene;
-    model.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; if (o.material) o.material.envMapIntensity = 0.5; } });   // tone down the studio reflections
     // centre it on the floor and scale it to one unit tall
     const box = new THREE.Box3().setFromObject(model), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const k = 1 / dim.y; model.scale.setScalar(k); model.position.set(-c.x * k, -box.min.y * k, -c.z * k);
     holder.add(model);
-    camera.position.set(0, 0.62, 3.1); camera.lookAt(0, 0.47, 0);
+    camera.position.set(0, 0.7, 3.9); camera.lookAt(0, 0.45, 0);   // a step back, so the piece sits small in its space
     sec.classList.add('live');
 
-    const progress = () => { const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight; return Math.max(0, Math.min(1, -r.top / span)); };
-    let cur = 0;
-    (function tick() {
-      const p = progress(), target = p * Math.PI * 2;
-      cur += (target - cur) * 0.12;
-      holder.rotation.y = cur;
-      const deg = Math.round((cur * 180 / Math.PI) % 360);
-      degEl.textContent = deg + '°'; dot.style.left = (p * 100) + '%'; hint.style.opacity = p > 0.03 ? 0 : 1;
-      renderer.render(scene, camera);
+    // one slow turn about every 24 seconds, drawn only while the section is on screen
+    let visible = true, last = performance.now();
+    new IntersectionObserver(es => { visible = es.some(e => e.isIntersecting); }).observe(sec);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    (function tick(now) {
+      const dt = Math.min(0.05, ((now || performance.now()) - last) / 1000); last = now || performance.now();
+      if (visible) { if (!still) holder.rotation.y += dt * (Math.PI * 2 / 24); renderer.render(scene, camera); }
       requestAnimationFrame(tick);
     })();
   } catch (e) {
