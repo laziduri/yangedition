@@ -8,13 +8,13 @@
 <link rel="icon" href="assets/img/seal.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=40">
+<link rel="preload" as="image" href="assets/img/hero-hall.jpg" media="(min-width: 701px)">
+<link rel="stylesheet" href="assets/css/site.css?v=42">
 </head>
 <body data-page="home" id="top" class="has-hero">
 
 <!-- Preloader: the wordmark fades in, splits open while artworks flash up fast between its halves,
-     then the last frame (the dark museum, the arrival film's first frame) opens out to the full screen. -->
+     then the last frame (the hall, the hero picture itself) opens out to the full screen. -->
 <div id="pre" aria-hidden="true">
   <div class="pl-mark">
     <div class="half top"><span>Y<span class="a">Λ</span>NG EDITIONS</span></div>
@@ -25,7 +25,7 @@
     <img src="assets/img/preload/04.jpg" alt=""><img src="assets/img/preload/05.jpg" alt=""><img src="assets/img/preload/06.jpg" alt="">
     <img src="assets/img/preload/07.jpg" alt=""><img src="assets/img/preload/08.jpg" alt=""><img src="assets/img/preload/09.jpg" alt="">
     <img src="assets/img/preload/10.jpg" alt=""><img src="assets/img/preload/11.jpg" alt=""><img src="assets/img/preload/12.jpg" alt="">
-    <img class="last" src="assets/video/hero-poster.jpg" alt="">
+    <img class="last" src="assets/img/hero-hall.jpg" alt="">
   </div>
 </div>
 <script>
@@ -57,34 +57,21 @@
       await wait(260);
       pre.classList.add('open'); set('--w', '100vw'); set('--h', '100vh'); set('--gap', '130vh');   // opens to the full screen
       await wait(950);
-      // the arrival film starts underneath on the very same frame; once it is actually on screen the preloader
-      // steps away in a quick cut (a long fade over a moving picture would ghost)
-      const filmShown = new Promise(r => { window.YE_FILM_SHOWN = r; });
-      start();
-      await Promise.race([filmShown, wait(900)]);
-      pre.classList.add('gone');
+      start();                                                     // the hero underneath is the very same picture
+      await wait(80); pre.classList.add('gone');
       await wait(260); done();
     })();
   })();
 </script>
 
-<!-- Hero, in two steps, with no overlay:
-     1. on arrival the visitor stands in the dark museum and moves through its lit doorway into the Basquiat hall, which drifts closer and settles;
-     2. pressing Shop carries on, further into the painting, and into the shop. -->
 <div id="intro">
   <div id="stage">
+    <!-- The hero is one still picture of the Basquiat hall. Pressing Shop plays a short clip from this very frame
+         into the painting (1080p or 720p by screen size); without video, the picture itself zooms in. -->
     <picture class="hall">
-      <source media="(max-width: 700px)" srcset="assets/img/hero-1400.jpg">
-      <img id="hero-img" src="assets/img/hero.jpg" alt="A large Jean-Michel Basquiat painting under a spotlight in a dark stone gallery">
+      <source media="(max-width: 700px)" srcset="assets/img/hero-hall-1280.jpg">
+      <img id="hero-img" src="assets/img/hero-hall.jpg" alt="A large Jean-Michel Basquiat painting under a spotlight in a dark stone gallery">
     </picture>
-    <picture class="next">
-      <source media="(max-width: 700px)" srcset="assets/img/hero-dark-1400.jpg">
-      <img id="hero-next" src="assets/img/hero-dark.jpg" alt="">
-    </picture>
-    <!-- The film version of the same two steps. Two clips, pinned to the same frames as each other:
-         arrive (museum -> hall, then it rests still on its last frame) and shop (hall -> into the painting).
-         The script picks 1080p or 720p files by screen size, and falls back to the pictures above if video cannot play. -->
-    <video class="film arrive" muted playsinline preload="auto" poster="assets/video/hero-poster.jpg"></video>
     <video class="film shop" muted playsinline preload="none"></video>
     <div class="glow"></div>
     <div class="end">
@@ -148,70 +135,37 @@
   </div>
 </section>
 
-<script src="data/config.js?v=40"></script><script src="data/artists.js?v=40"></script><script src="data/products.js?v=40"></script><script src="assets/js/site.js?v=40"></script>
+<script src="data/config.js?v=42"></script><script src="data/artists.js?v=42"></script><script src="data/products.js?v=42"></script><script src="assets/js/site.js?v=42"></script>
 <script>
   // ---------- hero ----------
   (function () {
     const stage = document.getElementById('stage');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const hall = document.getElementById('hero-img'), museum = document.getElementById('hero-next');
-    hall.addEventListener('animationend', e => { if (e.animationName === 'arrive') stage.classList.add('settled'); });
-    museum.parentElement.addEventListener('animationend', e => { if (e.animationName === 'museum-out') document.body.classList.add('arrived'); });
-    // The walk-in only starts once both rooms are decoded, so nobody sees a half-loaded picture move (gives up waiting after 4 s).
-    const ready = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); });
     const pre = window.YE_PRE || Promise.resolve();          // the preloader, if it plays, hands over to the hero here
-    Promise.all([pre, Promise.race([Promise.all([ready(hall), ready(museum)]), new Promise(r => setTimeout(r, 4000))])]).then(() => stage.classList.add('ready'));
-    if (reduce) { stage.classList.add('ready', 'settled'); document.body.classList.add('arrived'); }
-    pre.then(() => setTimeout(() => document.body.classList.add('arrived'), 7000));   // belt and braces: the header always appears
-    addEventListener('scroll', () => { if (scrollY > 60) document.body.classList.add('arrived'); }, { passive: true });   // scrolling on early brings it at once
-    // Step 2. Pressing Shop while the hero is on screen: the hall carries on into the painting, then the shop opens.
+    pre.then(() => { stage.classList.add('ready'); document.body.classList.add('arrived'); });   // the words and header come in
+    const vShop = stage.querySelector('video.shop');
+    if (!reduce) pre.then(() => { vShop.src = `assets/video/hero-3-shop-${innerWidth < 700 ? '720' : '1080'}.mp4`; vShop.preload = 'auto'; vShop.load(); });
+
+    // Pressing Shop while the hero is on screen: the clip carries the camera into the painting, keeps pushing in
+    // while light closes in from around the edges, goes white, and the shop opens. Without video, the picture zooms instead.
     document.addEventListener('click', e => {
       const a = e.target.closest('a[data-zoom]');
       if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       if (scrollY > innerHeight * 0.5) return;                     // hero no longer in view: go straight there
-      e.preventDefault(); stage.classList.add('settled'); void stage.offsetWidth; stage.classList.add('go'); document.body.classList.add('going');
-      setTimeout(() => { location.href = a.getAttribute('href'); }, 1400);
-    });
-    addEventListener('pageshow', () => { stage.classList.remove('go'); document.body.classList.remove('going'); });   // coming back with the Back button
-
-    // ---------- the film version ----------
-    // Takes over from the pictures only once the arrival clip is actually playing. Anything that fails leaves the pictures in charge.
-    if (reduce) return;
-    const [vArrive, vShop] = ['arrive', 'shop'].map(n => stage.querySelector('video.' + n));
-    const q = innerWidth < 700 ? '720' : '1080';
-    vArrive.src = `assets/video/hero-1-arrive-${q}.mp4`; vShop.dataset.src = `assets/video/hero-3-shop-${q}.mp4`;
-    const show = v => { for (const x of [vArrive, vShop]) x.classList.toggle('on', x === v); };
-    const land = () => { stage.classList.add('landed'); document.body.classList.add('arrived'); };
-    let filmOn = false;
-    pre.then(() => vArrive.play()).then(() => {
-      filmOn = true; stage.classList.add('film'); show(vArrive);
-      const shown = () => window.YE_FILM_SHOWN && window.YE_FILM_SHOWN();   // tell the preloader the first frame is painted
-      if (vArrive.requestVideoFrameCallback) vArrive.requestVideoFrameCallback(shown); else requestAnimationFrame(() => requestAnimationFrame(shown));
-      vShop.src = vShop.dataset.src; vShop.preload = 'auto'; vShop.load();     // get the Shop clip ready while the visitor watches
-    }).catch(() => { /* autoplay refused or no file: the pictures carry on */ });
-    // the words come up as the camera settles in the hall; the clip then simply rests, still, on its last frame
-    vArrive.addEventListener('timeupdate', () => { if (vArrive.duration && vArrive.duration - vArrive.currentTime < 0.5) land(); });
-    vArrive.addEventListener('ended', land);
-    vArrive.addEventListener('error', () => { if (filmOn) { stage.classList.remove('film'); land(); } });
-
-    // pressing Shop with the film running: the Shop clip carries the camera to the painting, then it keeps pushing in
-    // while light closes in from around the edges, goes white, and the shop opens
-    document.addEventListener('click', e => {
-      const a = e.target.closest('a[data-zoom]');
-      if (!filmOn || !a || e.metaKey || e.ctrlKey || e.shiftKey || e.button || scrollY > innerHeight * 0.5) return;
-      e.stopImmediatePropagation(); e.preventDefault();
+      e.preventDefault();
       document.body.classList.add('going'); stage.classList.add('leaving');
       const go = () => { location.href = a.getAttribute('href'); };
+      const zoom = () => { clearTimeout(fallback); stage.classList.add('go'); setTimeout(go, 1400); };
       const fallback = setTimeout(go, 4000);                       // never strand the visitor if the clip stalls
       vShop.currentTime = 0;
-      vShop.play().then(() => show(vShop)).catch(() => { clearTimeout(fallback); stage.classList.add('go'); setTimeout(go, 1400); });
+      vShop.play().then(() => vShop.classList.add('on')).catch(zoom);
       vShop.addEventListener('timeupdate', function t() { if (vShop.duration && vShop.duration - vShop.currentTime < 0.5) { stage.classList.add('flare'); vShop.removeEventListener('timeupdate', t); } });
       vShop.addEventListener('ended', () => { clearTimeout(fallback); stage.classList.add('whiten'); setTimeout(go, 380); }, { once: true });
-    }, true);
-    addEventListener('pageshow', e => {                              // back from the shop: the still hall again
-      if (!e.persisted || !filmOn) return;
-      stage.classList.remove('leaving', 'flare', 'whiten'); document.body.classList.remove('going');
-      if (vArrive.duration) vArrive.currentTime = vArrive.duration; show(vArrive); land();
+    });
+    addEventListener('pageshow', e => {                              // back from the shop with the Back button: the still hall again
+      if (!e.persisted) return;
+      stage.classList.remove('go', 'leaving', 'flare', 'whiten'); document.body.classList.remove('going');
+      vShop.classList.remove('on'); vShop.pause(); vShop.currentTime = 0;
     });
   })();
 

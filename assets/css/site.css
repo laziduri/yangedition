@@ -92,20 +92,12 @@ body.menu #menu .main li, body.menu #menu h4, body.menu #menu .sub li { opacity:
 #intro { position:relative; background:var(--paper); height:100vh; height:100svh; }     /* one screen; the page simply scrolls on from it */
 #stage { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; background:#111; color:#fff; }   /* the gallery scene is dark, so the type is white */
 #stage picture, #hero-img { position:absolute; inset:0; width:100%; height:100%; }
-/* Step 1, on arrival (about 3.5 s in all):
-   the dark museum sits on top and moves through its lit doorway (0 to 1.7 s), then dissolves (1 to 1.7 s)
-   into the Basquiat hall, which keeps drifting toward the painting and settles closer (0.9 to 3.9 s). */
 #stage picture.hall { z-index:0; }
-#stage picture.next { z-index:1; pointer-events:none; animation:museum-out .7s 1s ease-in-out forwards; }
-#hero-next { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; transform-origin:50% 47%; animation:through 1.7s cubic-bezier(.45,0,.8,.3) forwards; }   /* origin: its lit doorway */
-#hero-img { object-fit:cover; display:block; transform-origin:50% 48%; animation:arrive 3s .9s cubic-bezier(.22,1,.36,1) both; will-change:transform; }   /* origin: the painting */
-@keyframes through { from { transform:scale(1); } to { transform:scale(3); } }
-@keyframes museum-out { to { opacity:0; visibility:hidden; } }
-@keyframes arrive { from { transform:scale(1); } to { transform:scale(1.25); } }
+#hero-img { object-fit:cover; display:block; transform-origin:50% 48%; }
 #stage .end { position:absolute; left:0; right:0; bottom:0; z-index:3; display:flex; flex-direction:column; align-items:center; text-align:center;
-  padding:0 var(--gutter) clamp(34px,7.5vh,78px); animation:rise 1.4s 2s cubic-bezier(.22,1,.36,1) both; transition:opacity .5s; }
-#stage:not(.ready) *, #stage:not(.ready) { animation-play-state:paused !important; }   /* hold every hero animation until both rooms have loaded */
-/* the header waits until the visitor has arrived in the hall */
+  padding:0 var(--gutter) clamp(22px,4vh,44px); animation:rise 1.1s .25s cubic-bezier(.22,1,.36,1) both; transition:opacity .4s; }
+#stage:not(.ready) *, #stage:not(.ready) { animation-play-state:paused !important; }   /* the words wait for the preloader */
+/* the header comes in with the words */
 body.has-hero:not(.arrived) #nav { opacity:0; pointer-events:none; }
 @keyframes rise { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
 #stage .line { font-family:"Cormorant Garamond","EB Garamond",Georgia,serif; font-style:italic; font-weight:400; font-size:clamp(1.5rem,2.5vw,2.3rem); line-height:1.25; letter-spacing:.005em; }
@@ -113,27 +105,21 @@ body.has-hero:not(.arrived) #nav { opacity:0; pointer-events:none; }
 #stage .links { margin-top:1.5rem; display:flex; gap:34px; flex-wrap:wrap; justify-content:center; }
 #stage .links a { font-size:.72rem; letter-spacing:.24em; text-transform:uppercase; padding-bottom:5px; border-bottom:1px solid currentColor; transition:opacity .25s; }
 #stage .links a:hover { opacity:.6; }
-/* Step 2, pressing Shop: the hall carries on from where it settled, into the painting, and the page whitens into the shop (about 1.4 s) */
+/* Pressing Shop without video: the hall zooms into the painting and whitens into the shop */
 #stage .veil { position:absolute; inset:0; z-index:4; background:#fff; opacity:0; pointer-events:none; }
-#stage.settled #hero-img { animation:none; transform:scale(1.25); }   /* arrival is over: hand the picture to transitions so the Shop zoom glides on */
-#stage.settled picture.next { animation:none; opacity:0; visibility:hidden; }
-#stage.go #hero-img { animation:none; transform:scale(3.4); transition:transform 1.3s cubic-bezier(.55,0,.85,.3); }
-#stage.go .end { opacity:0; }
+#stage.go #hero-img { transform:scale(2.6); transition:transform 1.3s cubic-bezier(.55,0,.85,.3); }
 #stage.go .veil { opacity:1; transition:opacity .5s .85s ease-in; }
 body.going #nav { opacity:0; }
 #nav { transition:background .3s, box-shadow .3s, opacity .6s, color .3s; }
 @media (max-width:640px){ #stage .line i { display:block; height:0; overflow:hidden; } #stage .line { font-size:1.7rem; } }
-@media (prefers-reduced-motion:reduce){ #stage picture.next { display:none; } #hero-img { animation:none; transform:scale(1.25); } #stage .end { animation:none; } }
+@media (prefers-reduced-motion:reduce){ #stage .end { animation:none; } }
 
-/* The film version: three clips stacked; only the one marked .on is seen. The pictures step aside once a clip is playing. */
+/* Pressing Shop with video: the Shop clip plays over the still hall (its first frame is the same picture) */
 #stage video.film { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; opacity:0; pointer-events:none; background:transparent; }
 #stage video.film.on { opacity:1; }
-#stage.film picture { visibility:hidden; }
-#stage.film .end { padding-bottom:clamp(22px,4vh,44px); animation:none; opacity:0; transform:translateY(16px); transition:opacity .8s, transform 1s cubic-bezier(.22,1,.36,1); }
-#stage.film.landed .end { opacity:1; transform:none; }
-#stage.film.leaving .end { opacity:0; transition:opacity .4s; }
-#stage.film .veil { transition:opacity .35s ease-in; }
-#stage.film.whiten .veil { opacity:1; }
+#stage.leaving .end, #stage.go .end { animation:none; opacity:0; }
+#stage .veil { transition:opacity .35s ease-in; }
+#stage.whiten .veil { opacity:1; }
 /* After the Shop clip reaches the painting: keep pushing in, and let light close in from around the edges */
 #stage .glow { position:absolute; inset:-25%; z-index:3; pointer-events:none; opacity:0; transform:scale(1.9);
   background:radial-gradient(ellipse at 50% 48%, rgba(255,251,244,0) 22%, rgba(255,251,244,.5) 46%, #fff 70%); }
