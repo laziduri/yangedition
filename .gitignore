@@ -1,0 +1,15 @@
+# The gallery's own source documents stay off the public repo
+*.pdf
+*.docx
+*.doc
+*.xlsx
+
+# Original high-resolution photo sets: the site uses resized copies in assets/img
+Basquiat_71_Product_Photos_10x10/
+
+# The retired film intro (kept locally in case it comes back)
+assets/intro/
+
+# Local tooling
+.claude/
+.DS_Store

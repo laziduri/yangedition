@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>About us · Yang Editions</title>
+<meta name="description" content="Yang Editions is the shop of Yang Gallery, Singapore: editions, objects and apparel from the artists who shaped contemporary art.">
+</head>
+<body data-page="about" id="top">
+<section class="block pad-nav">
+  <div class="eyebrow">About us</div>
+  <h1 class="display">Yang Editions</h1>
+  <p class="lede">Yang Editions is the shop of Yang Gallery, Singapore. We bring together editions, objects and apparel from the artists who shaped contemporary art, so that living with their work does not have to begin with a painting.</p>
+</section>
+<hr class="rule">
+<section class="block">
+  <div class="two" style="align-items:start">
+    <div class="bio">
+      <p><b style="font-weight:500">Affordable.</b> From stickers and pins to porcelain, prints and signed editions, there is a way in at every price.</p>
+      <p><b style="font-weight:500">Accessible.</b> Shop online, collect from the gallery, or have your piece delivered anywhere in Singapore.</p>
+      <p><b style="font-weight:500">Collectable.</b> Every piece is sourced from the artist's studio or official estate, so what you buy is the real thing.</p>
+      <p style="margin-top:2rem"><a class="cta" href="artists.html">Meet the artists →</a></p>
+    </div>
+    <img class="rv" src="assets/img/gallery.jpg" alt="Inside Yang Gallery, Singapore" loading="lazy">
+  </div>
+</section>
+<hr class="rule">
+<section class="block tight">
+  <div class="visit">
+    <div><h3>Visit</h3><p id="a-address"></p></div>
+    <div><h3>Hours</h3><p id="a-hours"></p></div>
+    <div><h3>Talk to us</h3><p><a href="contact.html" style="border-bottom:1px solid var(--ink)">Contact us</a></p></div>
+  </div>
+</section>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  document.getElementById('a-address').textContent = SITE.address;
+  document.getElementById('a-hours').textContent = SITE.hours;
+  reveal();
+</script>
+</body>
+</html>

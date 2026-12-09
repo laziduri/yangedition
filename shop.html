@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>Shop · Yang Editions</title>
+<meta name="description" content="Shop editions, objects and apparel by artist.">
+</head>
+<body data-page="shop" id="top">
+<section class="block pad-nav listing">
+  <div class="crumb"><a href="index.html">Yang Editions</a> &nbsp;/&nbsp; <span id="crumb">Shop</span></div>
+  <div class="listing-top">
+    <h1 id="title">Shop all</h1>
+    <label class="searchbar" for="q-top"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q-top" type="search" placeholder="Search artists, pieces, crowns, pumpkins…" autocomplete="off" aria-label="Search the shop">
+    </label>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Artists"></nav>
+  <div class="fbar" id="fbar">
+    <button id="open-filters"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg> Filters <span id="fcount"></span></button>
+    <span class="count" id="result-line"></span>
+    <label>Sort by <select id="sort"><option value="feat">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="az">Name, A to Z</option></select></label>
+  </div>
+  <div class="products" id="products"></div>
+  <div class="more-wrap" id="more-wrap" style="display:none"><p class="small" id="more-line"></p><button class="btn ghost" id="more">Load more</button></div>
+  <div id="soon"></div>
+</section>
+<div id="fdrawer-overlay"></div>
+<aside id="fdrawer" aria-label="Filters">
+  <header><span>Filters</span><button id="close-filters">Close</button></header>
+  <div class="in">
+    <div class="field" style="margin-top:1rem"><label for="q">Search</label><input id="q" type="search" placeholder="Artist, piece, crown, mug…" autocomplete="off"></div>
+    <div class="side-group"><h3>Artist</h3><ul id="artist-list"></ul></div>
+    <div class="side-group"><h3>Category</h3><ul id="cat-list"></ul></div>
+  </div>
+  <footer><button class="btn ghost" id="clear">Clear all</button><button class="btn" id="apply">Show results</button></footer>
+</aside>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  const PAGE = 24;
+  const state = { artist: qs('artist') || '', cat: qs('cat') || '', q: qs('q') || '', sort: 'feat', wishOnly: qs('wish') === '1', shown: PAGE };   // artist '' = all
+  const has = slug => PRODUCTS.some(p => p.artist === slug);
+  const stocked = ARTISTS.filter(a => has(a.slug)), unstocked = ARTISTS.filter(a => !has(a.slug));
+  if (state.artist && !ARTISTS.some(a => a.slug === state.artist)) state.artist = '';
+  const g = id => document.getElementById(id);
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function matches(p) {
+    if (state.wishOnly && !wish.has(p.id)) return false;
+    if (state.artist && p.artist !== state.artist) return false;
+    if (state.cat && p.cat !== state.cat) return false;
+    if (state.q) { const hay = norm(p.name + ' ' + p.cat + ' ' + artistName(p.artist) + ' ' + (p.spec || '')); if (!norm(state.q).split(/\s+/).every(w => hay.includes(w))) return false; }
+    return true;
+  }
+  function draw() {
+    const cur = ARTISTS.find(a => a.slug === state.artist);
+    g('title').textContent = state.wishOnly ? 'Saved pieces' : cur ? cur.name : 'Shop all';
+    g('crumb').textContent = state.wishOnly ? 'Saved' : cur ? 'Shop / ' + cur.name : 'Shop';
+    document.title = (cur ? cur.name + ' · ' : '') + 'Shop · Yang Editions';
+    history.replaceState(null, '', 'shop.html' + (state.wishOnly ? '?wish=1' : state.artist ? '?artist=' + state.artist : ''));
+    g('tabs').innerHTML = `<a href="shop.html" data-a="" class="${state.artist || state.wishOnly ? '' : 'on'}">All</a>` + [...stocked, ...unstocked].map(a => `<a href="shop.html?artist=${a.slug}" data-a="${a.slug}" class="${a.slug === state.artist ? 'on' : ''} ${has(a.slug) ? '' : 'soon'}">${esc(a.name)}</a>`).join('');
+    g('tabs').querySelectorAll('a').forEach(t => t.onclick = e => { e.preventDefault(); state.artist = t.dataset.a; state.cat = ''; state.wishOnly = false; state.shown = PAGE; draw(); });
+    const countA = slug => PRODUCTS.filter(p => (!slug || p.artist === slug) && (!state.cat || p.cat === state.cat) && (!state.q || matches({ ...p, artist: slug || p.artist }))).length;
+    g('artist-list').innerHTML = `<li><button data-a="" class="${state.artist ? '' : 'on'}">All artists <i>${countA('')}</i></button></li>`
+      + stocked.map(a => `<li><button data-a="${a.slug}" class="${a.slug === state.artist ? 'on' : ''}">${esc(a.name)} <i>${countA(a.slug)}</i></button></li>`).join('')
+      + unstocked.map(a => `<li><button data-a="${a.slug}" class="soon ${a.slug === state.artist ? 'on' : ''}">${esc(a.name)} <i>soon</i></button></li>`).join('');
+    const countC = c => PRODUCTS.filter(p => (!state.artist || p.artist === state.artist) && (!c || p.cat === c) && (!state.q || matches({ ...p, cat: c || p.cat }))).length;
+    const cats = CATEGORIES.filter(c => PRODUCTS.some(p => p.cat === c && (!state.artist || p.artist === state.artist)));
+    g('cat-list').innerHTML = `<li><button data-c="" class="${state.cat ? '' : 'on'}">All <i>${countC('')}</i></button></li>` + cats.map(c => `<li><button data-c="${esc(c)}" class="${c === state.cat ? 'on' : ''}">${esc(c)} <i>${countC(c)}</i></button></li>`).join('');
+    g('artist-list').querySelectorAll('button').forEach(b => b.onclick = () => { state.artist = b.dataset.a; state.cat = ''; state.shown = PAGE; draw(); });
+    g('cat-list').querySelectorAll('button').forEach(b => b.onclick = () => { state.cat = b.dataset.c; state.shown = PAGE; draw(); });
+    let list = PRODUCTS.filter(matches);
+    const s = state.sort;
+    list.sort((a, b) => s === 'low' ? a.price - b.price : s === 'high' ? b.price - a.price : s === 'az' ? a.name.localeCompare(b.name) : 0);
+    const grid = g('products');
+    if (cur && !has(cur.slug)) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><h2 class="t">${esc(cur.name)} is coming soon.</h2><p class="lede" style="font-size:1rem">Pieces are on their way. <a href="contact.html" style="border-bottom:1px solid var(--ink)">Ask us</a> to be the first to know, or <a href="artist.html?a=${cur.slug}" style="border-bottom:1px solid var(--ink)">read about the artist</a>.</p></div>`;
+      g('result-line').textContent = ''; g('more-wrap').style.display = 'none';
+    } else {
+      const page = list.slice(0, state.shown);
+      grid.innerHTML = page.map(productCard).join('') || `<p class="empty" style="grid-column:1/-1">${state.wishOnly ? 'Nothing saved yet. Tap the heart on any piece to keep it here.' : 'Nothing matches. Try another word or clear the filters.'}</p>`;
+      g('result-line').textContent = list.length + (list.length === 1 ? ' product' : ' products');
+      g('more-wrap').style.display = list.length > state.shown ? '' : 'none';
+      g('more-line').textContent = 'Showing ' + page.length + ' of ' + list.length;
+    }
+    const active = (state.artist ? 1 : 0) + (state.cat ? 1 : 0) + (state.q ? 1 : 0);
+    g('fcount').textContent = active ? '(' + active + ')' : '';
+    g('soon').innerHTML = '';   // the "coming soon" artist list was removed at the owner's request; the artist tabs still show who is coming
+    reveal();
+  }
+  // two search boxes, one on the page and one in the filter drawer, kept in step
+  let qt; g('q').value = g('q-top').value = state.q;
+  const onSearch = e => { const v = e.target.value; (e.target.id === 'q' ? g('q-top') : g('q')).value = v;
+    clearTimeout(qt); qt = setTimeout(() => { state.q = v.trim(); state.shown = PAGE; draw(); }, 180); };
+  g('q').oninput = onSearch; g('q-top').oninput = onSearch;
+  g('sort').onchange = e => { state.sort = e.target.value; draw(); };
+  g('more').onclick = () => { state.shown += PAGE; draw(); };
+  const openF = () => document.body.classList.add('filters-open'), closeF = () => document.body.classList.remove('filters-open');
+  g('open-filters').onclick = openF; g('close-filters').onclick = closeF; g('apply').onclick = closeF; g('fdrawer-overlay').onclick = closeF;
+  g('clear').onclick = () => { state.artist = ''; state.cat = ''; state.q = ''; state.wishOnly = false; g('q').value = g('q-top').value = ''; state.shown = PAGE; draw(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeF(); });
+  const fbar = g('fbar'); addEventListener('scroll', () => fbar.classList.toggle('stuck', fbar.getBoundingClientRect().top <= 0), { passive: true });
+  draw();
+  if (qs('search') === '1') { g('q-top').focus(); history.replaceState(null, '', 'shop.html'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>Artist · Yang Editions</title>
+</head>
+<body data-page="artist" id="top">
+<section class="block pad-nav">
+  <div class="artist-hero">
+    <div>
+      <div class="eyebrow" id="tag"></div>
+      <h1 class="display" id="name"></h1>
+      <p class="lede" id="short"></p>
+      <dl class="meta"><dt>Born</dt><dd id="years"></dd><dt>From</dt><dd id="origin"></dd></dl>
+    </div>
+    <figure><img id="photo" alt=""></figure>
+  </div>
+</section>
+<hr class="rule">
+<section class="block">
+  <div class="two" style="align-items:start">
+    <div class="bio" id="bio"></div>
+    <div>
+      <div class="eyebrow">In the shop</div>
+      <div id="shop-note"></div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+<section class="block tight">
+  <div class="pager"><a class="cta" id="prev"></a><a class="cta" id="next"></a></div>
+</section>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  const slug = qs('a') || ARTISTS[0].slug, i = Math.max(0, ARTISTS.findIndex(a => a.slug === slug)), a = ARTISTS[i];
+  document.title = a.name + ' · Yang Editions';
+  const g = id => document.getElementById(id);
+  g('tag').textContent = a.tag; g('name').textContent = a.name; g('short').textContent = a.short; g('years').textContent = a.years; g('origin').textContent = a.origin;
+  g('photo').src = 'assets/img/artists/' + a.slug + '.jpg'; g('photo').alt = a.name;
+  g('bio').innerHTML = a.bio.split(/\n\s*\n/).map(p => '<p>' + esc(p) + '</p>').join('');
+  const items = PRODUCTS.filter(p => p.artist === a.slug);
+  const note = document.getElementById('shop-note');
+  if (items.length) {
+    note.innerHTML = '<h2 class="t">' + items.length + ' pieces available.</h2><div class="products" style="grid-template-columns:repeat(2,1fr);margin-top:1.6rem">' + items.slice(0, 4).map(productCard).join('') + '</div><a class="cta" href="shop.html?artist=' + a.slug + '">Shop all ' + esc(a.name) + ' →</a>';
+  } else {
+    note.innerHTML = '<h2 class="t">Coming soon.</h2><p class="lede" style="font-size:1rem">Editions and objects by ' + esc(a.name) + ' are on their way. <a href="contact.html" style="border-bottom:1px solid var(--ink)">Ask us</a> to be told when they arrive.</p>';
+  }
+  const pv = ARTISTS[(i - 1 + ARTISTS.length) % ARTISTS.length], nx = ARTISTS[(i + 1) % ARTISTS.length];
+  g('prev').href = 'artist.html?a=' + pv.slug; g('prev').textContent = '← ' + pv.name;
+  g('next').href = 'artist.html?a=' + nx.slug; g('next').textContent = nx.name + ' →';
+  reveal();
+</script>
+</body>
+</html>

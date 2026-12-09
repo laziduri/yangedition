@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero options · Yang Editions</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* A working page for choosing the home hero: each option is shown the way it would sit under the header and words. Not linked from the site. */
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#fff; color:#141414; font-family:"Helvetica Neue","Inter",Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; padding:40px 4vw 80px; }
+  h1 { font-weight:300; font-size:2rem; letter-spacing:-.01em; }
+  .note { color:#6b6b6b; margin-top:.6rem; max-width:52rem; line-height:1.5; font-size:.95rem; }
+  h2 { font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:#6b6b6b; margin:56px 0 18px; font-weight:400; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(520px,1fr)); gap:28px; }
+  figure { position:relative; }
+  .frame { position:relative; aspect-ratio:16/9; overflow:hidden; background:#111; color:#fff; }
+  .frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .frame .wm { position:absolute; top:5%; left:0; right:0; text-align:center; font-size:clamp(.7rem,1.1vw,.95rem); letter-spacing:.32em; font-weight:500; }
+  .frame .words { position:absolute; bottom:12%; left:0; right:0; text-align:center; font-family:"Cormorant Garamond",Georgia,serif; font-style:italic; font-size:clamp(1rem,1.6vw,1.4rem); }
+  .frame .links { position:absolute; bottom:5%; left:0; right:0; display:flex; gap:22px; justify-content:center; font-size:.55rem; letter-spacing:.22em; }
+  .frame .links span { border-bottom:1px solid currentColor; padding-bottom:3px; }
+  figcaption { margin-top:12px; font-size:.9rem; line-height:1.45; }
+  figcaption b { font-weight:500; display:block; }
+  figcaption small { color:#6b6b6b; font-size:.82rem; }
+  @media (max-width:600px){ .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <h1>Hero options</h1>
+  <p class="note">The opening scene is the first thing visitors see. The close-up is where pressing Shop now would zoom to before the shop opens. Options C, D and E hang the gallery's own photos of real works it sells; the room around them is generated. Options A and B are fully generated, so their paintings are not real works.</p>
+
+  <h2>Opening scene</h2>
+  <div class="grid" id="s1"></div>
+
+  <h2>Close-up after pressing Shop</h2>
+  <div class="grid" id="s2"></div>
+
+<script>
+  const S1 = [
+    ['scene1-a', 'A · The dark museum', 'Current hero. Generated room and paintings: they look like art, but none are real works by our artists.'],
+    ['scene1-b', 'B · Famous pieces, generated', 'No people. The works are AI imitations in the style of Basquiat, Warhol, KAWS, Kusama, Murakami and Haring, not the real pieces.'],
+    ['scene1-c', 'C · Real works: Kusama, Zhang Xiaogang, Kusama', 'Pumpkin (framed edition), Bloodline: Big Family, Red Fuji. Generated room, real artworks.'],
+    ['scene1-d', 'D · Real works: Zhang Xiaogang, Kusama, Zhang Xiaogang', 'Untitled No. 1, Pumpkin (framed edition), Untitled No. 3.'],
+    ['scene1-e', 'E · Real works: Zhang Xiaogang, Zhang Xiaogang, Kusama', 'Untitled No. 5, Two Sisters, Red Fuji.'],
+  ];
+  const S2 = [
+    ['scene2-a', 'Close-up A · Zhang Xiaogang, Fantasy', 'One work, one spotlight. Pairs with C, D or E.'],
+    ['scene2-b', 'Close-up B · Zhang Xiaogang, Untitled No. 2', 'One work, one spotlight. Pairs with C, D or E.'],
+  ];
+  const card = ([f, t, d], over) => `<figure><div class="frame"><img src="assets/img/hero-options/${f}.jpg" alt="">${over ? '<div class="wm">Y&Lambda;NG EDITIONS</div><div class="words">Affordable · Accessible · Collectable</div><div class="links"><span>THE ARTISTS</span><span>SHOP NOW</span></div>' : ''}</div><figcaption><b>${t}</b><small>${d}</small></figcaption></figure>`;
+  document.getElementById('s1').innerHTML = S1.map(o => card(o, true)).join('');
+  document.getElementById('s2').innerHTML = S2.map(o => card(o, false)).join('');
+</script>
+</body>
+</html>

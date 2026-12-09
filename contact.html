@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>Contact · Yang Editions</title>
+</head>
+<body data-page="contact" id="top">
+<section class="block pad-nav">
+  <div class="eyebrow">Contact</div>
+  <h1 class="display">Come and say hello.</h1>
+  <p class="lede">Ask about a piece, an artist, or a commission. Or just come and see the gallery in person.</p>
+  <div class="visit">
+    <div><h3>Address</h3><p id="c-address"></p></div>
+    <div><h3>Hours</h3><p id="c-hours"></p></div>
+    <div><h3>Reach us</h3><p><a id="c-mail" href=""></a><br><span id="c-phone"></span><br><a id="c-ig" href="" target="_blank" rel="noopener"></a></p></div>
+  </div>
+</section>
+<hr class="rule">
+<section class="block">
+  <div class="two" style="align-items:start">
+    <form class="form" id="cform">
+      <div class="row">
+        <div class="field"><label for="f-name">Name</label><input id="f-name" required autocomplete="name"></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" required autocomplete="email"></div>
+      </div>
+      <div class="field"><label for="f-subject">About</label><select id="f-subject"><option>A piece in the shop</option><option>An artist</option><option>Press</option><option>Something else</option></select></div>
+      <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" required></textarea></div>
+      <div><button class="btn" type="submit">Send message</button></div>
+      <p class="small">This opens your email app with the message ready to send.</p>
+    </form>
+    <img class="rv" src="assets/img/gallery.jpg" alt="Inside Yang Gallery, Singapore" loading="lazy">
+  </div>
+</section>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  const S = SITE;
+  document.getElementById('c-address').textContent = S.address; document.getElementById('c-hours').textContent = S.hours;
+  const m = document.getElementById('c-mail'); m.href = 'mailto:' + S.orderEmail; m.textContent = S.orderEmail;
+  document.getElementById('c-phone').textContent = S.phone;
+  const ig = document.getElementById('c-ig'); ig.href = 'https://instagram.com/' + S.instagram; ig.textContent = '@' + S.instagram;
+  document.getElementById('cform').onsubmit = e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    const body = v('f-msg') + '\n\n— ' + v('f-name') + ' (' + v('f-email') + ')';
+    location.href = 'mailto:' + S.orderEmail + '?subject=' + encodeURIComponent('[Yang Editions] ' + v('f-subject')) + '&body=' + encodeURIComponent(body);
+  };
+  reveal();
+</script>
+</body>
+</html>

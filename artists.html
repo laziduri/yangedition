@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>Artists · Yang Editions</title>
+<meta name="description" content="The artists of Yang Editions.">
+</head>
+<body data-page="artists" id="top">
+<section id="carousel" class="full">
+  <div class="head">
+    <h1 class="display">Discover the artists</h1>
+  </div>
+  <div class="band big" id="band">
+    <svg class="curve top" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100Q50 20 0 0Z"/></svg>
+    <svg class="curve bottom" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10H100Q50 -10 0 10Z"/></svg>
+    <div class="fade l"></div><div class="fade r"></div>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  const track = document.getElementById('track');
+  const once = ARTISTS.map(a => artistCard(a)).join('');
+  track.innerHTML = once + once;
+  track.style.setProperty('--dur', (ARTISTS.length * 6.5) + 's');
+  const band = document.getElementById('band');
+  band.addEventListener('touchstart', () => band.classList.add('paused'), { passive: true });
+  band.addEventListener('touchend', () => setTimeout(() => band.classList.remove('paused'), 1500), { passive: true });
+</script>
+</body>
+</html>

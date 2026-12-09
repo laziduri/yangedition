@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>Checkout · Yang Editions</title>
+</head>
+<body data-page="checkout" id="top">
+<section class="block pad-nav" id="co-wrap">
+  <div class="eyebrow">Checkout</div>
+  <h1 class="display">Nearly there.</h1>
+  <div class="co" style="margin-top:4vh">
+    <form class="form" id="form" novalidate>
+      <div class="eyebrow">Your details</div>
+      <div class="row">
+        <div class="field"><label for="name">Name</label><input id="name" required autocomplete="name"></div>
+        <div class="field"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+      </div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" type="tel" required autocomplete="tel"></div>
+      <div class="eyebrow" style="margin-top:1rem">Delivery</div>
+      <div class="radio">
+        <label><input type="radio" name="method" value="collect" checked><span>Collect at Yang Gallery<small>Free. We will email you when it is ready.</small></span></label>
+        <label><input type="radio" name="method" value="deliver"><span>Deliver in Singapore<small id="ship-note"></small></span></label>
+      </div>
+      <div id="addr" style="display:none;gap:18px" class="form">
+        <div class="field"><label for="address">Address</label><input id="address" autocomplete="street-address"></div>
+        <div class="row"><div class="field"><label for="unit">Unit</label><input id="unit"></div><div class="field"><label for="postal">Postal code</label><input id="postal" autocomplete="postal-code" inputmode="numeric"></div></div>
+      </div>
+      <div class="field"><label for="note">Note (optional)</label><textarea id="note" placeholder="Gift wrapping, a message, anything we should know"></textarea></div>
+      <div id="pay-note" class="small"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" type="submit" id="place">Place order</button><a class="btn ghost" id="paylink" href="" target="_blank" rel="noopener" style="display:none">Pay now</a></div>
+    </form>
+    <aside class="summary" id="summary"></aside>
+  </div>
+</section>
+<section class="block pad-nav confirm" id="done" style="display:none">
+  <div class="eyebrow">Order received</div>
+  <h1 class="display">Thank you.</h1>
+  <div class="num" id="onum"></div>
+  <p class="lede" id="done-msg"></p>
+  <pre id="receipt"></pre>
+  <p style="margin-top:1.6rem"><a class="btn" id="mail-again" href="">Email this order to us</a> <a class="cta" href="shop.html" style="margin-left:1.2rem">Keep shopping →</a></p>
+</section>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  const S = SITE, form = document.getElementById('form'), sum = document.getElementById('summary');
+  document.getElementById('ship-note').textContent = money(S.shippingSG) + ', free above ' + money(S.freeShippingOver) + '.';
+  document.getElementById('pay-note').textContent = S.paymentNote;
+  if (S.paymentLink) { const pl = document.getElementById('paylink'); pl.href = S.paymentLink; pl.style.display = ''; }
+  const method = () => form.querySelector('[name=method]:checked').value;
+  form.querySelectorAll('[name=method]').forEach(r => r.onchange = () => { document.getElementById('addr').style.display = method() === 'deliver' ? 'grid' : 'none'; drawSum(); });
+  function drawSum() {
+    const lines = cart.lines(), ship = cart.shipping(method()), sub = cart.subtotal();
+    if (!lines.length) { sum.innerHTML = '<h3>Your order</h3><p class="small">Your cart is empty.</p><a class="cta" href="shop.html">Go to the shop</a>'; document.getElementById('place').disabled = true; return; }
+    document.getElementById('place').disabled = false;
+    sum.innerHTML = '<h3>Your order</h3>' + lines.map(i => `<div class="ci"><img src="${i.p.img}" alt=""><div><h4>${esc(i.p.name)}</h4><div class="k">${i.opt ? esc(i.opt) + ' · ' : ''}× ${i.qty}</div></div><div class="p">${money(i.p.price * i.qty, i.p.cur)}</div></div>`).join('')
+      + `<div class="line" style="margin-top:1rem"><span>Subtotal</span><span>${cart.sumText()}</span></div><div class="line"><span>Delivery</span><span>${ship ? money(ship) : 'Free'}</span></div><div class="line total"><span>Total</span><b>${cart.sumText(ship)}</b></div>`
+      + (Object.keys(cart.sums()).length > 1 ? '<p class="small" style="margin-top:.8rem">Pieces are charged in the currency they are listed in.</p>' : '');
+  }
+  document.addEventListener('cart:change', drawSum); drawSum();
+
+  function receiptText(o) {
+    return [`Order ${o.number}`, `Date: ${o.date}`, '', ...o.items.map(i => `${i.qty} × ${i.name}${i.opt ? ' (' + i.opt + ')' : ''} — ${money(i.price * i.qty, i.cur)}`), '',
+      `Subtotal: ${o.subtotal}`, `Delivery: ${o.shipping ? money(o.shipping) : 'Free'}`, `Total: ${o.total}`, '',
+      `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone}`, `Method: ${o.method === 'collect' ? 'Collect at Yang Gallery' : 'Deliver to ' + o.address}`, o.note ? `Note: ${o.note}` : ''].filter(x => x !== undefined).join('\n');
+  }
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    const need = ['name', 'email', 'phone'].concat(method() === 'deliver' ? ['address', 'postal'] : []);
+    const miss = need.find(id => !v(id)); if (miss) { say('Please fill in ' + miss); document.getElementById(miss).focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))) { say('Check your email address'); return; }
+    const lines = cart.lines(), ship = cart.shipping(method()), sub = cart.subtotal();
+    const o = { number: 'YE-' + Date.now().toString(36).toUpperCase(), date: new Date().toLocaleString('en-SG'), items: lines.map(i => ({ id: i.id, name: i.p.name, opt: i.opt, qty: i.qty, price: i.p.price, cur: i.p.cur || S.currency })),
+      subtotal: cart.sumText(), shipping: ship, total: cart.sumText(ship), sums: cart.sums(), name: v('name'), email: v('email'), phone: v('phone'), method: method(),
+      address: method() === 'deliver' ? [v('address'), v('unit'), 'Singapore ' + v('postal')].filter(Boolean).join(', ') : '', note: v('note') };
+    const text = receiptText(o);
+    let sent = false;
+    if (S.orderEndpoint) { try { const r = await fetch(S.orderEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(o) }); sent = r.ok; } catch {} }
+    try { const past = JSON.parse(localStorage.getItem('ye-orders') || '[]'); past.push(o); localStorage.setItem('ye-orders', JSON.stringify(past)); } catch {}
+    const mail = 'mailto:' + S.orderEmail + '?subject=' + encodeURIComponent('Order ' + o.number + ' — Yang Editions') + '&body=' + encodeURIComponent(text);
+    document.getElementById('onum').textContent = o.number;
+    document.getElementById('done-msg').textContent = (sent ? 'We have your order. ' : 'Your email app will open with the order ready to send to us. ') + S.paymentNote;
+    document.getElementById('receipt').textContent = text;
+    document.getElementById('mail-again').href = mail;
+    document.getElementById('co-wrap').style.display = 'none'; document.getElementById('done').style.display = ''; scrollTo(0, 0);
+    cart.clear();
+    if (!sent) setTimeout(() => { location.href = mail; }, 600);
+  };
+</script>
+</body>
+</html>

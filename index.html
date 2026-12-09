@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yang Editions</title>
+<meta name="description" content="Yang Editions, Singapore. Editions, objects and apparel from Basquiat, Warhol, KAWS, Murakami, Kusama, Nara, Haring, Arsham, Calleja, Yue Minjun, Zhang Xiaogang, Shen Jingdong and Mr.">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+</head>
+<body data-page="home" id="top" class="has-hero">
+
+<!-- Hero: one big gallery picture with no overlay. The header sits clear over it, the words and links sit low.
+     Pressing Shop walks the visitor on: the hall zooms forward and becomes the dark museum, which zooms through its lit doorway into the shop.
+     Scrolling brings the next section up over it. -->
+<div id="intro">
+  <div id="stage">
+    <picture>
+      <source media="(max-width: 700px)" srcset="assets/img/hero-1400.jpg">
+      <img id="hero-img" src="assets/img/hero.jpg" alt="A large Jean-Michel Basquiat painting under a spotlight in a dark stone gallery">
+    </picture>
+    <picture class="next">
+      <source media="(max-width: 700px)" srcset="assets/img/hero-dark-1400.jpg">
+      <img id="hero-next" src="assets/img/hero-dark.jpg" alt="" loading="lazy">
+    </picture>
+    <div class="end">
+      <p class="line">Affordable<i>·</i>Accessible<i>·</i>Collectable</p>
+      <div class="links"><a href="artists.html">The artists</a><a href="shop.html" data-zoom>Shop now</a></div>
+    </div>
+    <div class="veil"></div>
+  </div>
+</div>
+
+<section id="carousel">
+  <div class="head">
+    <h2 class="display">Discover the artists</h2>
+  </div>
+  <div class="band" id="band">
+    <svg class="curve top" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100Q50 20 0 0Z"/></svg>
+    <svg class="curve bottom" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10H100Q50 -10 0 10Z"/></svg>
+    <div class="fade l"></div><div class="fade r"></div>
+    <div class="track" id="track"></div>
+  </div>
+</section>
+
+<section class="block" id="featured">
+  <div class="bs-head">
+    <div class="eyebrow">In the shop</div>
+    <h2>Best sellers</h2>
+    <a class="cta" href="shop.html">See the whole shop →</a>
+  </div>
+  <div class="products" id="feature"></div>
+</section>
+
+<!-- Spotlight: one piece in 3D on a white stage. The page pins while the visitor scrolls, and the scroll turns the piece through one full revolution. -->
+<section id="spin" aria-label="Yayoi Kusama, Pumpkin">
+  <div class="pin">
+    <canvas id="spin-gl" aria-hidden="true"></canvas>
+    <img id="spin-still" src="assets/img/products/72.jpg" alt="Yayoi Kusama, Pumpkin cast resin figure in yellow with black dots">
+    <div class="copy">
+      <div class="eyebrow">Yayoi Kusama</div>
+      <h2 class="display">Pumpkin</h2>
+      <p>Kusama has drawn pumpkins since childhood, when her family grew plants and seeds in Matsumoto. She loved their generous, unpretentious form, and covered them in the dots that became her signature. This yellow pumpkin is a small cast-resin figure: ten centimetres of her best-known motif, made in 2015.</p>
+      <dl class="spec"><dt>Medium</dt><dd>Cast resin</dd><dt>Size</dt><dd>10 cm</dd><dt>Year</dt><dd>2015</dd></dl>
+      <div class="buy"><span id="spin-price"></span><a class="btn" href="product.html?id=72">View the piece</a></div>
+    </div>
+    <div class="angle">Angle<b id="spin-deg">0°</b></div>
+    <div class="dial"><i id="spin-dot"></i></div>
+    <div class="hint" id="spin-hint">Scroll to turn it</div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="strip">
+  <div class="block">
+    <div class="rv">
+      <div class="eyebrow">Yang Gallery</div>
+      <h2 class="t">From the gallery floor to your door.</h2>
+      <p class="lede">Yang Editions is the shop of Yang Gallery, Singapore. Every piece is sourced from the artist's studio or official estate, and can be collected at the gallery or delivered islandwide.</p>
+      <a class="cta" href="contact.html">Visit us →</a>
+    </div>
+    <img class="rv" src="assets/img/gallery.jpg" alt="Inside Yang Gallery, Singapore" loading="lazy">
+  </div>
+</section>
+
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  // ---------- hero ----------
+  (function () {
+    const stage = document.getElementById('stage');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('hero-img').addEventListener('animationend', () => stage.classList.add('settled'));
+    // Pressing Shop while the hero is on screen: the hall moves forward into the dark museum, which carries on through its doorway into the shop.
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-zoom]');
+      if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      if (scrollY > innerHeight * 0.5) return;                     // hero no longer in view: go straight there
+      e.preventDefault(); stage.classList.add('settled'); void stage.offsetWidth; stage.classList.add('go'); document.body.classList.add('going');
+      setTimeout(() => { location.href = a.getAttribute('href'); }, 2050);
+    });
+    addEventListener('pageshow', () => { stage.classList.remove('go'); document.body.classList.remove('going'); });   // coming back with the Back button
+  })();
+
+  // carousel: the track holds the list twice so the slide loop is seamless
+  const track = document.getElementById('track');
+  const once = ARTISTS.map(a => artistCard(a)).join('');
+  track.innerHTML = once + once;
+  track.style.setProperty('--dur', (ARTISTS.length * 5.5) + 's');
+  // keep the loop paused while a finger is on it (touch has no hover)
+  const band = document.getElementById('band');
+  band.addEventListener('touchstart', () => band.classList.add('paused'), { passive: true });
+  band.addEventListener('touchend', () => setTimeout(() => band.classList.remove('paused'), 1200), { passive: true });
+
+  // best sellers: the ids listed in data/config.js, in that order
+  const pick = (SITE.bestSellers || []).map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+  document.getElementById('feature').innerHTML = pick.map(productCard).join('');
+  // spotlight price comes from the product data, so it stays right if the price changes
+  const spinP = PRODUCTS.find(p => p.id === 72); if (spinP) document.getElementById('spin-price').textContent = money(spinP.price, spinP.cur);
+  reveal();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+  // ---------- spotlight: the pumpkin turns one full revolution as the section scrolls past ----------
+  // If WebGL or the model is unavailable, the product photo stays in its place.
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  const sec = document.getElementById('spin'), canvas = document.getElementById('spin-gl');
+  const degEl = document.getElementById('spin-deg'), dot = document.getElementById('spin-dot'), hint = document.getElementById('spin-hint');
+  try {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;   // keeps the yellow as saturated as the real piece
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const scene = new THREE.Scene();
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;   // soft studio reflections on the glossy resin
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+    const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.5, 4, 3); key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; scene.add(key);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e4de, 0.6));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: 0.12 }));
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    const holder = new THREE.Group(); scene.add(holder);
+
+    const size = () => { const r = canvas.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); };
+    addEventListener('resize', size); size();
+
+    // the model is large (about 12 MB), so it is only fetched once the visitor is nearing this section
+    await new Promise(res => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); res(); } }, { rootMargin: '150% 0px' }); io.observe(sec); });
+    const gltf = await new GLTFLoader().loadAsync('assets/models/kusama-pumpkin.glb');
+    const model = gltf.scene;
+    model.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+    // centre it on the floor and scale it to one unit tall
+    const box = new THREE.Box3().setFromObject(model), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+    const k = 1 / dim.y; model.scale.setScalar(k); model.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+    holder.add(model);
+    camera.position.set(0, 0.62, 3.1); camera.lookAt(0, 0.47, 0);
+    sec.classList.add('live');
+
+    const progress = () => { const r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight; return Math.max(0, Math.min(1, -r.top / span)); };
+    let cur = 0;
+    (function tick() {
+      const p = progress(), target = p * Math.PI * 2;
+      cur += (target - cur) * 0.12;
+      holder.rotation.y = cur;
+      const deg = Math.round((cur * 180 / Math.PI) % 360);
+      degEl.textContent = deg + '°'; dot.style.left = (p * 100) + '%'; hint.style.opacity = p > 0.03 ? 0 : 1;
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    })();
+  } catch (e) {
+    console.warn('3D spotlight unavailable, showing the photo instead:', e);
+  }
+</script>
+</body>
+</html>

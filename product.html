@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/img/seal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css?v=23">
+<title>Product · Yang Editions</title>
+</head>
+<body data-page="product" id="top">
+<section class="block pad-nav">
+  <p class="small" style="margin-bottom:2rem"><a href="shop.html">Shop</a> / <a id="crumb" href=""></a></p>
+  <div class="pdp">
+    <figure><img id="img" alt=""></figure>
+    <div>
+      <div class="eyebrow" id="cat"></div>
+      <h1 class="t" id="name"></h1>
+      <p class="small" id="by" style="margin-top:.6rem"></p>
+      <div class="price" id="price"></div>
+      <p class="small" id="spec" style="margin-top:.6rem"></p>
+      <div id="optwrap" style="margin-top:1.6rem"><div class="eyebrow" style="margin-bottom:.2rem">Size</div><div class="opts" id="opts"></div></div>
+      <div><div class="eyebrow" style="margin:1.4rem 0 .2rem">Quantity</div><div class="qty"><button id="minus" aria-label="Less">−</button><input id="qty" value="1" inputmode="numeric"><button id="plus" aria-label="More">+</button></div></div>
+      <div class="acts"><button class="btn" id="add">Add to cart</button><a class="btn ghost" href="checkout.html">Checkout</a></div>
+      <div class="notes">
+        <p>Collect from Yang Gallery, Singapore, or islandwide delivery (free above <span id="free"></span>). Officially licensed; sourced from the artist’s studio or estate.</p>
+        <p style="margin-top:.8rem">Questions? <a href="contact.html" style="border-bottom:1px solid var(--ink)">Ask us</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<hr class="rule">
+<section class="block">
+  <div class="eyebrow">More from <span id="more-name"></span></div>
+  <div class="products" id="more"></div>
+</section>
+<script src="data/config.js?v=23"></script><script src="data/artists.js?v=23"></script><script src="data/products.js?v=23"></script><script src="assets/js/site.js?v=23"></script>
+<script>
+  const p = PRODUCTS.find(x => x.id === +qs('id')) || PRODUCTS[0];
+  const a = ARTISTS.find(x => x.slug === p.artist);
+  document.title = p.name + ' · Yang Editions';
+  const g = id => document.getElementById(id), opts = g('opts');
+  g('img').src = p.img; g('img').alt = p.name; g('cat').textContent = p.cat; g('name').textContent = p.name; g('price').textContent = money(p.price, p.cur);
+  g('by').innerHTML = 'by <a href="artist.html?a=' + a.slug + '" style="border-bottom:1px solid var(--ink)">' + esc(a.name) + '</a>';
+  g('spec').textContent = p.spec || ''; g('crumb').href = 'shop.html?artist=' + a.slug; g('crumb').textContent = a.name;
+  document.getElementById('free').textContent = money(SITE.freeShippingOver);
+  let opt = '';
+  if (p.opts) { opts.innerHTML = p.opts.map(o => '<button data-o="' + o + '">' + o + '</button>').join('');
+    opts.querySelectorAll('button').forEach(b => b.onclick = () => { opt = b.dataset.o; opts.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); }
+  else g('optwrap').style.display = 'none';
+  const q = document.getElementById('qty'); const clamp = () => q.value = Math.max(1, Math.min(20, parseInt(q.value) || 1));
+  g('minus').onclick = () => { q.value = +q.value - 1; clamp(); }; g('plus').onclick = () => { q.value = +q.value + 1; clamp(); }; q.onchange = clamp;
+  document.getElementById('add').onclick = () => { if (p.opts && !opt) { say('Choose a size'); opts.scrollIntoView({ block: 'center' }); return; } cart.add(p.id, opt, +q.value); };
+  document.getElementById('more-name').textContent = a.name;
+  const same = PRODUCTS.filter(x => x.artist === p.artist && x.id !== p.id);
+  const near = same.filter(x => x.cat === p.cat).concat(same.filter(x => x.cat !== p.cat)).slice(0, 4);
+  document.getElementById('more').innerHTML = near.map(productCard).join('');
+  reveal();
+</script>
+</body>
+</html>
