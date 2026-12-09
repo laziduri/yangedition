@@ -9,9 +9,60 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/hero.jpg" media="(min-width: 701px)">
-<link rel="stylesheet" href="assets/css/site.css?v=38">
+<link rel="stylesheet" href="assets/css/site.css?v=39">
 </head>
 <body data-page="home" id="top" class="has-hero">
+
+<!-- Preloader: the wordmark fades in, splits open while artworks flash up fast between its halves,
+     then the last frame (the dark museum, the arrival film's first frame) opens out to the full screen. -->
+<div id="pre" aria-hidden="true">
+  <div class="pl-mark">
+    <div class="half top"><span>Y<span class="a">Λ</span>NG EDITIONS</span></div>
+    <div class="half bot"><span>Y<span class="a">Λ</span>NG EDITIONS</span></div>
+  </div>
+  <div class="pl-win">
+    <img src="assets/img/preload/01.jpg" alt=""><img src="assets/img/preload/02.jpg" alt=""><img src="assets/img/preload/03.jpg" alt="">
+    <img src="assets/img/preload/04.jpg" alt=""><img src="assets/img/preload/05.jpg" alt=""><img src="assets/img/preload/06.jpg" alt="">
+    <img src="assets/img/preload/07.jpg" alt=""><img src="assets/img/preload/08.jpg" alt=""><img src="assets/img/preload/09.jpg" alt="">
+    <img src="assets/img/preload/10.jpg" alt=""><img src="assets/img/preload/11.jpg" alt=""><img src="assets/img/preload/12.jpg" alt="">
+    <img class="last" src="assets/video/hero-poster.jpg" alt="">
+  </div>
+</div>
+<script>
+  // window.YE_PRE resolves when the hero should start (as the museum frame fills the screen).
+  // Plays on a fresh visit or a reload; skipped when coming from another page of the site, on Back/Forward, or with reduced motion.
+  (() => {
+    let start; window.YE_PRE = new Promise(r => { start = r; });
+    const pre = document.getElementById('pre'), root = document.documentElement;
+    const nav = performance.getEntriesByType('navigation')[0] || {};
+    let internal = false; try { internal = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+    const skip = matchMedia('(prefers-reduced-motion: reduce)').matches || nav.type === 'back_forward' || (nav.type !== 'reload' && internal);
+    const done = () => { pre.remove(); root.classList.remove('pre-on'); };
+    if (skip) { done(); start(); return; }
+    root.classList.add('pre-on');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const imgs = [...pre.querySelectorAll('.pl-win img')], set = (k, v) => pre.style.setProperty(k, v);
+    (async () => {
+      await Promise.race([Promise.all(imgs.map(i => i.decode ? i.decode().catch(() => {}) : 0)), wait(1600)]);
+      await wait(100); pre.classList.add('s1');                    // the wordmark fades in
+      await wait(900);
+      const vw = innerWidth, n = imgs.length;
+      const w0 = Math.min(vw * .2, 92), w1 = Math.min(vw * .58, 380);
+      for (let i = 0; i < n; i++) {                                // artworks stack on the split, the window growing each time
+        const w = w0 + (w1 - w0) * (i / (n - 1)), h = w * .64;
+        set('--w', w + 'px'); set('--h', h + 'px'); set('--gap', (h + 26) + 'px');
+        imgs[i].classList.add('show');
+        await wait(i < 2 ? 210 : 105);                             // steady, then fast
+      }
+      await wait(260);
+      pre.classList.add('open'); set('--w', '100vw'); set('--h', '100vh'); set('--gap', '130vh');   // opens to the full screen
+      await wait(950);
+      start();                                                     // the arrival film starts underneath, on the same frame
+      await wait(150); pre.classList.add('gone');
+      await wait(600); done();
+    })();
+  })();
+</script>
 
 <!-- Hero, in two steps, with no overlay:
      1. on arrival the visitor stands in the dark museum and moves through its lit doorway into the Basquiat hall, which drifts closer and settles;
@@ -93,7 +144,7 @@
   </div>
 </section>
 
-<script src="data/config.js?v=38"></script><script src="data/artists.js?v=38"></script><script src="data/products.js?v=38"></script><script src="assets/js/site.js?v=38"></script>
+<script src="data/config.js?v=39"></script><script src="data/artists.js?v=39"></script><script src="data/products.js?v=39"></script><script src="assets/js/site.js?v=39"></script>
 <script>
   // ---------- hero ----------
   (function () {
@@ -104,9 +155,10 @@
     museum.parentElement.addEventListener('animationend', e => { if (e.animationName === 'museum-out') document.body.classList.add('arrived'); });
     // The walk-in only starts once both rooms are decoded, so nobody sees a half-loaded picture move (gives up waiting after 4 s).
     const ready = img => img.complete && img.naturalWidth ? Promise.resolve() : new Promise(r => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); });
-    Promise.race([Promise.all([ready(hall), ready(museum)]), new Promise(r => setTimeout(r, 4000))]).then(() => stage.classList.add('ready'));
+    const pre = window.YE_PRE || Promise.resolve();          // the preloader, if it plays, hands over to the hero here
+    Promise.all([pre, Promise.race([Promise.all([ready(hall), ready(museum)]), new Promise(r => setTimeout(r, 4000))])]).then(() => stage.classList.add('ready'));
     if (reduce) { stage.classList.add('ready', 'settled'); document.body.classList.add('arrived'); }
-    setTimeout(() => document.body.classList.add('arrived'), 7000);   // belt and braces: the header always appears
+    pre.then(() => setTimeout(() => document.body.classList.add('arrived'), 7000));   // belt and braces: the header always appears
     addEventListener('scroll', () => { if (scrollY > 60) document.body.classList.add('arrived'); }, { passive: true });   // scrolling on early brings it at once
     // Step 2. Pressing Shop while the hero is on screen: the hall carries on into the painting, then the shop opens.
     document.addEventListener('click', e => {
@@ -127,7 +179,7 @@
     const show = v => { for (const x of [vArrive, vShop]) x.classList.toggle('on', x === v); };
     const land = () => { stage.classList.add('landed'); document.body.classList.add('arrived'); };
     let filmOn = false;
-    vArrive.play().then(() => {
+    pre.then(() => vArrive.play()).then(() => {
       filmOn = true; stage.classList.add('film'); show(vArrive);
       vShop.src = vShop.dataset.src; vShop.preload = 'auto'; vShop.load();     // get the Shop clip ready while the visitor watches
     }).catch(() => { /* autoplay refused or no file: the pictures carry on */ });

@@ -140,6 +140,24 @@ body.going #nav { opacity:0; }
 #stage.flare .glow { opacity:1; transform:scale(1); transition:opacity .45s ease-in, transform .8s cubic-bezier(.45,0,.85,.4); }
 #stage video.film.shop { transform-origin:50% 48%; }
 #stage.flare video.film.shop { transform:scale(2.6); transition:transform .9s cubic-bezier(.5,0,.9,.45); }
+/* Preloader (home page): wordmark, split by a window of artworks that opens into the hero */
+html.pre-on { overflow:hidden; }
+#pre { --w:0px; --h:0px; --gap:0px; position:fixed; inset:0; z-index:300; background:#0b0b0b; color:#fff; transition:opacity .6s ease; }
+#pre.gone { opacity:0; pointer-events:none; }
+#pre .pl-mark { position:absolute; inset:0; opacity:0; transition:opacity .8s ease; font-size:clamp(1.25rem,3vw,2.3rem); letter-spacing:.32em; font-weight:400; text-transform:uppercase; white-space:nowrap; line-height:1; }
+#pre.s1 .pl-mark { opacity:1; }
+#pre .half { position:absolute; left:0; right:0; top:50%; height:.5em; overflow:hidden; transition:transform .32s cubic-bezier(.3,.7,.2,1), opacity .5s; }
+#pre .half.top { margin-top:-.5em; transform:translateY(calc(var(--gap) / -2)); }
+#pre .half.bot { transform:translateY(calc(var(--gap) / 2)); }
+#pre .half > span { position:absolute; left:0; right:0; height:1em; text-align:center; padding-left:.32em; }
+#pre .half.top > span { top:0; }
+#pre .half.bot > span { top:-.5em; }
+#pre .pl-win { position:absolute; left:50%; top:50%; width:var(--w); height:var(--h); transform:translate(-50%,-50%); overflow:hidden; background:#0b0b0b;
+  transition:width .32s cubic-bezier(.3,.7,.2,1), height .32s cubic-bezier(.3,.7,.2,1); }
+#pre .pl-win img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transform:scale(1.25); transition:transform .7s cubic-bezier(.2,.8,.2,1); }
+#pre .pl-win img.show { opacity:1; transform:none; }
+#pre.open .pl-win { transition:width .95s var(--ease), height .95s var(--ease); }
+#pre.open .half { transition:transform .95s var(--ease), opacity .6s; opacity:0; }
 /* a soft dark fall-off along the bottom so the line and links read cleanly over the floor */
 #stage .end::before { content:''; position:absolute; left:0; right:0; bottom:0; height:max(48vh,100%); z-index:-1; pointer-events:none;
   background:linear-gradient(to top, rgba(0,0,0,.62) 0%, rgba(0,0,0,.42) 35%, rgba(0,0,0,.14) 70%, rgba(0,0,0,0) 100%); }
